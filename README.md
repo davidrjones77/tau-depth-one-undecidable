@@ -79,6 +79,7 @@ The build has no warnings.
 | `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the theorems in terms of the prime pattern |
 | `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems |
 | `TauDepthOne/Converse.lean` | Every equation in `+` and `τ` defines a computably enumerable set |
+| `paper/tau-depth-one.tex`, `paper/tau-depth-one.pdf` | The article, with Lean names for each step |
 
 The Lean code was extracted from a larger research development. Only the declarations that the five main theorems
 depend on are included.
