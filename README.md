@@ -1,0 +1,93 @@
+# One equation in addition and the number-of-divisors function is undecidable
+
+David R. Jones · December 2026
+
+> **Status (23 December 2026).** This repository is being set up. The licences and this README are in place. The Lean
+> sources, the build check and the article are being added. Until they are, the theorem names below refer to the
+> development in which the proof was carried out.
+
+## Main result
+
+Let τ(n) be the number of divisors of n (with τ(0) = 0). Consider single equations
+
+  a₁τ(L₁) + ⋯ + aₖτ(Lₖ) + L₀ = b₁τ(M₁) + ⋯ + bₘτ(Mₘ) + M₀
+
+in which every Lᵢ, Mⱼ is a linear form in the unknowns with non-negative integer coefficients. This means τ is
+applied only to τ-free terms (nesting depth one). The unknowns range over the natural numbers.
+
+**Theorem.** Assume the Green–Tao corollary on linear equations in primes (below). Then:
+
+* **Undecidability.** No algorithm decides, for every such equation, whether it has a solution
+  (`FlatLang.single_depth_one_tau_undecidable_of_greenTao`).
+* **Computably enumerable sets.** For every computably enumerable set S ⊆ ℕ there is one such equation e with
+  n ∈ S exactly when e has a solution in which the first unknown equals n
+  (`FlatLang.single_depth_one_tau_re_of_greenTao`).
+  * The converse holds with no hypothesis: every equation in + and τ, of any depth, defines a computably enumerable
+    set (`FlatLang.TauRE.tau_solvable_re`).
+  * So, under the hypothesis, the sets defined by these equations are exactly the computably enumerable sets
+    (`FlatLang.TauRE.depth_one_tau_iff_re`).
+* **One fixed equation.** There is one such equation whose solvability, with the first unknown set to n, is not a
+  computable function of n (`FlatLang.single_depth_one_tau_param_undecidable_of_greenTao`).
+
+The same holds with τ replaced by σ + φ, the sum-of-divisors function plus Euler's totient
+(`FlatLang.single_sigma_totient_undecidable_of_greenTao`, `FlatLang.single_sigma_totient_param_undecidable_of_greenTao`).
+
+Everything is proved in Lean 4 with Mathlib, with no `sorry` and only the standard axioms (`propext`,
+`Classical.choice`, `Quot.sound`). The one hypothesis is stated explicitly as a Lean proposition.
+
+## The hypothesis
+
+`FlatLang.GreenTaoCor` is Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*, Ann. of Math. 171 (2010),
+1753–1850, in the special case of cones cut out by finitely many strict linear inequalities. Finite complexity appears
+in the form of their Lemma 1.6: the linear parts are pairwise linearly independent.
+
+The corollary was proved in that paper assuming two conjectures, both since proved:
+* the inverse conjecture GI(s), by B. Green, T. Tao and T. Ziegler, *An inverse theorem for the Gowers U^{s+1}[N]-norm*,
+  Ann. of Math. 176 (2012), 1231–1372;
+* the Möbius–nilsequences conjecture MN(s), by B. Green and T. Tao, *The Möbius function is strongly orthogonal to
+  nilsequences*, Ann. of Math. 175 (2012), 541–566.
+
+`GreenTaoCor` is not proved in Lean here. It has been checked against the published statement; the prime pattern the
+proof needs has 106 linear forms in 7 variables. Everything after the hypothesis is in Lean, including the derivation
+of that pattern (`FlatLang.OneEq.pattern_of_greenTao`).
+
+## How the proof works
+
+The τ-tests used are bounded below, so any finite list of them merges into one equation by weighting
+(`FlatLang.OneEq.wmerge_eq_iff`).
+* τ(n) = 3 holds exactly for squares of primes, and τ(n) = 4 for products of two distinct primes or cubes of primes.
+* An elementary *tie lemma* (`FlatLang.OneEq.tie_sound`, no hypothesis) turns these tests into a sound squaring
+  formula.
+* The prime pattern supplies solutions, which gives completeness.
+* Multiplication follows, and undecidability then comes from the DPRM theorem (Hilbert's tenth problem).
+
+## Relation to earlier work
+
+> **No novelty is claimed.** Any claim that a result here is new would need independent checking.
+
+* For *systems* of such equations (or formulas), existential definability of multiplication from + and τ is due to
+  H. Pasten, *Arithmetic problems around the ABC conjecture and connections with logic* (PhD thesis, Queen's
+  University, 2014), Chapter 8, Corollary 197. That argument needs no Green–Tao.
+* The results here concern a *single* equation of nesting depth one. A targeted search found no earlier treatment of
+  single equations in + and τ; it was not exhaustive.
+* For single equations in + and the sum-of-divisors function σ, see
+  [plus-sigma-undecidable](https://github.com/davidrjones77/plus-sigma-undecidable). There the single-equation result
+  uses nesting depth two and no hypothesis.
+
+## What is not claimed
+
+* A proof with no hypothesis: `GreenTaoCor` is assumed.
+* Anything about equations in + and σ alone at nesting depth one, or about any particular equation.
+* Novelty or priority (see above).
+
+## License
+
+The Lean code and the rest of this repository are licensed under the Apache License 2.0 ([LICENSE](LICENSE)), the
+license used by Mathlib. The article in `paper/` and the documentation in `docs/` are licensed under CC BY 4.0
+([paper/LICENSE](paper/LICENSE)). Copyright 2026 David R. Jones.
+
+## Provenance
+
+The results, proofs and Lean formalization were developed with substantial assistance from AI systems, mainly Claude
+(Anthropic). David R. Jones, who has a background in software engineering, directed and checked the work and is
+responsible for its content.
