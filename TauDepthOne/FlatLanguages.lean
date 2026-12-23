@@ -8,16 +8,17 @@ import TauDepthOne.Basic
 # Flat languages: systems of atomic formulas
 
 A *flat language* has addition, numerals and finitely many binary relation symbols. Its atomic
-formulas are `x + y = z`, `x = c` and `r(x, y)`. A set is *existentially definable* (`FlatLang.LDef`)
-if it is the projection of the solution set of a finite system of atomic formulas.
+formulas are `x + y = z`, `x = c` and `r(x, y)`. A set is *existentially definable*
+(`TauDepthOne.LDef`) if it is the projection of the solution set of a finite system of atomic
+formulas.
 
 If such a language defines multiplication, then every Diophantine set, and so (by the DPRM theorem)
 every computably enumerable set, is defined by one fixed system with a parameter
-(`FlatLang.exists_param_re`), and solvability of systems is undecidable
-(`FlatLang.undecidable_of_mulDef`).
+(`TauDepthOne.exists_param_re`), and solvability of systems is undecidable
+(`TauDepthOne.undecidable_of_mulDef`).
 -/
 
-namespace FlatLang
+namespace TauDepthOne
 
 /-! ## Flat languages -/
 
@@ -94,14 +95,14 @@ theorem LDef.ext {γ : Type} {S S' : Set (γ → ℕ)} (h : LDef R S) (H : ∀ w
 
 theorem ldef_atom {γ : Type} (a : LAtom m γ) : LDef R {w | a.Holds R w} := by
   refine ⟨Empty, [a.map Sum.inl], fun w => ?_⟩
-  simp only [Set.mem_setOf_eq, LHolds, List.mem_singleton, forall_eq, LAtom.holds_map]
+  simp only [Set.mem_ofPred_eq, LHolds, List.mem_singleton, forall_eq, LAtom.holds_map]
   exact ⟨fun h => ⟨Empty.elim, h⟩, fun ⟨_, h⟩ => h⟩
 
 /-- `w i = w j`, using one auxiliary variable equal to `0`. -/
 theorem ldef_eqv {γ : Type} (i j : γ) : LDef R {w : γ → ℕ | w i = w j} := by
   refine ⟨Unit, [LAtom.const (Sum.inr ()) 0, LAtom.add (Sum.inl i) (Sum.inr ()) (Sum.inl j)],
     fun w => ?_⟩
-  simp only [Set.mem_setOf_eq, LHolds, List.mem_cons, List.mem_nil_iff, or_false,
+  simp only [Set.mem_ofPred_eq, LHolds, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, LAtom.Holds, Sum.elim_inl, Sum.elim_inr]
   constructor
   · intro h; exact ⟨fun _ => 0, rfl, by simp [h]⟩
@@ -132,7 +133,7 @@ theorem ldef_rename {γ κ : Type} {S : Set (κ → ℕ)} (hS : LDef R S) (f : �
   obtain ⟨δ, F, hF⟩ := hS
   let s : κ ⊕ δ → γ ⊕ δ := Sum.elim (Sum.inl ∘ f) Sum.inr
   refine ⟨δ, F.map (LAtom.map s), fun w => ?_⟩
-  rw [Set.mem_setOf_eq, hF]
+  rw [Set.mem_ofPred_eq, hF]
   simp only [lholds_map]
   have c : ∀ e : δ → ℕ, Sum.elim w e ∘ s = Sum.elim (w ∘ f) e := fun e => by
     funext i; rcases i with i | i <;> rfl
@@ -146,7 +147,7 @@ theorem ldef_exists {γ : Type} {k : ℕ} {P : (Fin k → ℕ) → (γ → ℕ) 
   let s : (γ ⊕ Fin k) ⊕ δ → γ ⊕ (Fin k ⊕ δ) :=
     Sum.elim (Sum.elim Sum.inl (Sum.inr ∘ Sum.inl)) (Sum.inr ∘ Sum.inr)
   refine ⟨Fin k ⊕ δ, F.map (LAtom.map s), fun w => ?_⟩
-  simp only [Set.mem_setOf_eq, lholds_map]
+  simp only [Set.mem_ofPred_eq, lholds_map]
   have c : ∀ e : Fin k ⊕ δ → ℕ,
       Sum.elim w e ∘ s = Sum.elim (Sum.elim w (e ∘ Sum.inl)) (e ∘ Sum.inr) := fun e => by
     funext i; rcases i with (i | i) | i <;> rfl
@@ -183,13 +184,13 @@ theorem lfn_const {γ : Type} (n : ℕ) : LFn R fun _ : γ → ℕ => n :=
 theorem lfn_comp {γ κ : Type} {F : (γ → ℕ) → ℕ} (hF : LFn R F) (f : γ → κ) :
     LFn R fun v : κ → ℕ => F (v ∘ f) := by
   refine LDef.ext (ldef_rename hF (Option.map f)) (fun v => ?_)
-  simp only [Set.mem_setOf_eq, Function.comp_def, Option.map_none, Option.map_some]
+  simp only [Set.mem_ofPred_eq, Function.comp_def, Option.map_none, Option.map_some]
 
 /-- A definable function, evaluated into one of finitely many new variables. -/
 theorem lfn_at {γ : Type} {k : ℕ} {F : (γ → ℕ) → ℕ} (hF : LFn R F) (i : Fin k) :
     LDef R {v : γ ⊕ Fin k → ℕ | v (Sum.inr i) = F (v ∘ Sum.inl)} :=
   LDef.ext (ldef_rename hF (fun o => Option.elim' (Sum.inr i) Sum.inl o)) (fun v => by
-    simp only [Set.mem_setOf_eq, Function.comp_def, Option.elim'])
+    simp only [Set.mem_ofPred_eq, Function.comp_def, Option.elim'])
 
 theorem lfn_bin {γ : Type} (op : ℕ → ℕ → ℕ) (hop : LDef R {v : Fin 3 → ℕ | v 2 = op (v 0) (v 1)})
     {F G : (γ → ℕ) → ℕ} (hF : LFn R F) (hG : LFn R G) : LFn R fun w => op (F w) (G w) := by
@@ -197,12 +198,12 @@ theorem lfn_bin {γ : Type} (op : ℕ → ℕ → ℕ) (hop : LDef R {v : Fin 3 
     (ldef_rename hop (![Sum.inr 0, Sum.inr 1, Sum.inl none] : Fin 3 → Option γ ⊕ Fin 2))
   refine LDef.ext (ldef_exists (k := 2) (P := fun x v => v none = op (x 0) (x 1) ∧
       x 0 = F (v ∘ some) ∧ x 1 = G (v ∘ some)) (LDef.ext D (fun v => ?_))) (fun v => ?_)
-  · simp only [Set.mem_setOf_eq, Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_one,
+  · simp only [Set.mem_ofPred_eq, Function.comp_def, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨h3, h1, h2⟩
     · rintro ⟨h3, h1, h2⟩; exact ⟨⟨h1, h2⟩, h3⟩
-  · simp only [Set.mem_setOf_eq]
+  · simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨x, h, h0, h1⟩; rw [h, h0, h1]
     · intro h; exact ⟨![F (v ∘ some), G (v ∘ some)], h, rfl, rfl⟩
@@ -210,7 +211,7 @@ theorem lfn_bin {γ : Type} (op : ℕ → ℕ → ℕ) (hop : LDef R {v : Fin 3 
 theorem lfn_add {γ : Type} {F G : (γ → ℕ) → ℕ} (hF : LFn R F) (hG : LFn R G) :
     LFn R fun w => F w + G w :=
   lfn_bin (· + ·) (LDef.ext (ldef_atom (LAtom.add 0 1 2)) (fun v => by
-    simp only [Set.mem_setOf_eq, LAtom.Holds]; exact eq_comm)) hF hG
+    simp only [Set.mem_ofPred_eq, LAtom.Holds]; exact eq_comm)) hF hG
 
 theorem lfn_smul {γ : Type} (c : ℕ) {F : (γ → ℕ) → ℕ} (hF : LFn R F) :
     LFn R fun w => c * F w := by
@@ -223,7 +224,7 @@ theorem ldef_eq_of_lfn {γ : Type} {A B : (γ → ℕ) → ℕ} (hA : LFn R A) (
   have D := ldef_and (lfn_at (k := 1) hA 0) (lfn_at (k := 1) hB 0)
   refine LDef.ext (ldef_exists (k := 1) (P := fun x w => x 0 = A w ∧ x 0 = B w)
     (LDef.ext D (fun _ => Iff.rfl))) (fun w => ?_)
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x, h1, h2⟩; rw [← h1, h2]
   · intro h; exact ⟨fun _ => A w, rfl, h⟩
@@ -235,7 +236,7 @@ theorem ldef_pred {γ : Type} {Q : ℕ → Prop} (hQ : LDef R {v : Fin 1 → ℕ
     (ldef_rename hQ (fun _ : Fin 1 => (Sum.inr 0 : γ ⊕ Fin 1)))
   refine LDef.ext (ldef_exists (k := 1) (P := fun x w => x 0 = F w ∧ Q (x 0))
     (LDef.ext D (fun _ => Iff.rfl))) (fun w => ?_)
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x, h1, h2⟩; rwa [← h1]
   · intro h; exact ⟨fun _ => F w, rfl, h⟩
@@ -246,7 +247,7 @@ theorem ldef_le {γ : Type} {A B : (γ → ℕ) → ℕ} (hA : LFn R A) (hB : LF
     (lfn_add (lfn_comp hA Sum.inl) (lfn_proj (Sum.inr (0 : Fin 1))))
   refine LDef.ext (ldef_exists (k := 1) (P := fun x w => B w = A w + x 0)
     (LDef.ext D (fun _ => Iff.rfl))) (fun w => ?_)
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x, h⟩; omega
   · intro h; exact ⟨fun _ => B w - A w, by simp; omega⟩
@@ -276,7 +277,7 @@ theorem poly_ldef {γ : Type} (hMul : LDef R {v : Fin 3 → ℕ | v 2 = v 0 * v 
     LDef R {w | P w = 0} := by
   obtain ⟨A, B, hA, hB, e⟩ := poly_split hMul P
   refine LDef.ext (ldef_eq_of_lfn hA hB) (fun w => ?_)
-  simp only [Set.mem_setOf_eq, e, sub_eq_zero]
+  simp only [Set.mem_ofPred_eq, e, sub_eq_zero]
   exact ⟨fun h => by rw [h], fun h => by exact_mod_cast h⟩
 
 end Def
@@ -376,7 +377,7 @@ theorem computable_const_cons (F : List (LAtom m ℕ)) :
 theorem undecidable_of_mulDef (hMul : LDef R {v : Fin 3 → ℕ | v 2 = v 0 * v 1}) :
     ¬ ComputablePred (LSolvable R) := by
   obtain ⟨F, hF⟩ := exists_param_undecidable hMul
-  refine PSH10.not_computablePred_of_reduce (fun n => LAtom.const 0 n :: F)
+  refine TauDepthOne.not_computablePred_of_reduce (fun n => LAtom.const 0 n :: F)
     (computable_const_cons F) (fun n => ?_) hF
   simp only [LSolvable, LHolds, List.forall_mem_cons, LAtom.Holds]
 
@@ -398,4 +399,4 @@ theorem LAtom.primrec_lift {m : ℕ} {β : Type} [Primcodable β] {fa : ℕ × �
 
 end Data
 
-end FlatLang
+end TauDepthOne

@@ -8,24 +8,22 @@ import TauDepthOne.FlatLanguages
 # Prime squares and semiprimes: the tie lemma and a squaring formula
 
 A number with exactly four divisors is tied to the squares of its two prime factors by three pairs
-of squares (`FlatLang.OneEq.tie_lemma`, `FlatLang.OneEq.tie_sound`). Numbers are then represented as
+of squares (`TauDepthOne.tie_lemma`, `TauDepthOne.tie_sound`). Numbers are then represented as
 multiples of one unknown prime `β`, and a block of five ties computes `4 (Ĥ/β)²` from `Ĥ` by the
 five-square identity `(u − v + h)² + (u + 2v + 2h)² + 4h² = u² + 4v² + (u + v + 3h)²`
-(`FlatLang.OneEq.block_sound`). This gives a squaring formula (`FlatLang.OneEq.SqForm`).
+(`TauDepthOne.block_sound`). This gives a squaring formula (`TauDepthOne.SqForm`).
 
-* Soundness (`FlatLang.OneEq.sqForm_sound`) is elementary and has no hypothesis.
-* Completeness (`FlatLang.OneEq.sqForm_iff`) needs primes in a fixed linear pattern, the explicit
-  hypothesis `FlatLang.OneEq.Pattern`.
+* Soundness (`TauDepthOne.sqForm_sound`) is elementary and has no hypothesis.
+* Completeness (`TauDepthOne.sqForm_iff`) needs primes in a fixed linear pattern, the explicit
+  hypothesis `TauDepthOne.Pattern`.
 
 Squaring defines multiplication, so any flat language with tests for prime squares and for
 numbers with four divisors defines multiplication, given the pattern
-(`FlatLang.OneEq.mulDef_of_pattern`). For `τ` these are the tests `τ(x) = 3` and `τ(x) = 4`
-(`FlatLang.tau34_undecidable`).
+(`TauDepthOne.mulDef_of_pattern`). For `τ` these are the tests `τ(x) = 3` and `τ(x) = 4`
+(`TauDepthOne.tau34_undecidable`).
 -/
 
-namespace FlatLang
-
-namespace OneEq
+namespace TauDepthOne
 
 open Nat
 
@@ -37,7 +35,7 @@ divisors). -/
 def SemiT (n : ℕ) : Prop :=
   (∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ n = p * q) ∨ ∃ p : ℕ, p.Prime ∧ n = p ^ 3
 
-/-! ### From a pair of squares to a factorization -/
+/-! ## From a pair of squares to a factorization -/
 
 /-- If `T + 2cN` and `T − 2cN` are squares, then `cN = a b` with `a² + b² = T`. -/
 theorem pair_of_squares {u w c N T : ℕ} (hU : u ^ 2 = T + 2 * c * N) (hW : w ^ 2 + 2 * c * N = T) :
@@ -61,7 +59,7 @@ theorem pair_of_squares {u w c N T : ℕ} (hU : u ^ 2 = T + 2 * c * N) (hW : w ^
   rw [← hW]
   nlinarith
 
-/-! ### The tie lemma -/
+/-! ## The tie lemma -/
 
 /-- A prime dividing `a b` has its square below `a² + b²`. -/
 theorem sq_le_of_prime_dvd_mul {p a b : ℕ} (hp : p.Prime) (hpos : 0 < a * b) (h : p ∣ a * b) :
@@ -319,10 +317,12 @@ theorem tie_algebra {c₁ c₂ c₃ e₁ e₂ e₃ f₁ f₂ f₃ γ δ R Y : �
   rw [hA] at hA0
   rw [hB] at hB0
   -- `x₂ y₂ - x₁ y₁` and `x₃ y₃ - x₁ y₁`
-  have hi : (e₁ : ℤ) ^ 2 * ((f₂ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2) + (f₁ : ℤ) ^ 2 * ((e₂ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2)
+  have hi : (e₁ : ℤ) ^ 2 * ((f₂ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2)
+      + (f₁ : ℤ) ^ 2 * ((e₂ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2)
       + ((e₂ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2) * ((f₂ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2)
       = (c₂ : ℤ) ^ 2 - (c₁ : ℤ) ^ 2 := by linear_combination hx2 - hx1
-  have hii : (e₁ : ℤ) ^ 2 * ((f₃ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2) + (f₁ : ℤ) ^ 2 * ((e₃ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2)
+  have hii : (e₁ : ℤ) ^ 2 * ((f₃ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2)
+      + (f₁ : ℤ) ^ 2 * ((e₃ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2)
       + ((e₃ : ℤ) ^ 2 - (e₁ : ℤ) ^ 2) * ((f₃ : ℤ) ^ 2 - (f₁ : ℤ) ^ 2)
       = (c₃ : ℤ) ^ 2 - (c₁ : ℤ) ^ 2 := by linear_combination hx3 - hx1
   have key := interp_key hi hii (by linarith) (by linarith)
@@ -486,7 +486,8 @@ theorem tie_lemma {c₁ c₂ c₃ K₁ K₂ N R Y : ℕ} (hc0 : 0 < c₁) (hc12 
       split_pair hγ hδ hne (by omega) hKN hab₂ hT₂ (hTle c₂ (by omega))
     obtain ⟨e₃, f₃, h3, E3⟩ :=
       split_pair hγ hδ hne (by omega) hKN hab₃ hT₃ (hTle c₃ le_rfl)
-    rcases tie_algebra hc0 hc12 hc23 hγ hδ hne hγbig hδbig h1 h2 h3 E1 E2 E3 with ⟨hR', hY'⟩ | ⟨hR', hY'⟩
+    rcases tie_algebra hc0 hc12 hc23 hγ hδ hne hγbig hδbig h1 h2 h3 E1 E2 E3 with
+      ⟨hR', hY'⟩ | ⟨hR', hY'⟩
     · exact ⟨γ, δ, hγ, hδ, hne, rfl, hR', hY'⟩
     · exact ⟨δ, γ, hδ, hγ, hne.symm, mul_comm γ δ, hR', hY'⟩
   · exfalso
@@ -498,7 +499,7 @@ theorem tie_lemma {c₁ c₂ c₃ K₁ K₂ N R Y : ℕ} (hc0 : 0 < c₁) (hc12 
       omega
     exact no_cube hp hc0 hKp hab₁ (by rw [hT₁]; exact hT1)
 
-/-! ### The tie, the block and the squaring formula -/
+/-! ## The tie, the block and the squaring formula -/
 
 /-- The size cut-off of the tie lemma. -/
 def cutoff (c₃ K₁ K₂ : ℕ) : ℕ :=
@@ -706,9 +707,8 @@ theorem sqForm_sound {Semi : ℕ → Prop} {c₁ c₂ c₃ K₁ K₂ x s : ℕ} 
   have q3 : 7 * (4 * (6 * x + 1) ^ 2) + 168 = 1008 * x ^ 2 + 336 * x + 196 := by ring
   omega
 
-/-- The primes needed for the squaring formula at `x`: one prime `β` and three blocks. This is the
-statement that the Green–Tao–Ziegler theorem supplies (`docs/research-2026-12-22/one-equation-tau.md`
-§7); it is used only as an explicit hypothesis. -/
+/-- The primes needed for the squaring formula at `x`: one prime `β` and three blocks. It is
+derived from the Green–Tao corollary in `TauDepthOne.GreenTao`. -/
 def Pattern (c₁ c₂ c₃ K₁ K₂ : ℕ) : Prop :=
   ∀ x : ℕ, ∃ β : ℕ, β.Prime ∧ K₂ * cutoff c₃ K₁ K₂ < β ^ 2 ∧
     BlockPrimes c₁ c₂ c₃ K₁ K₂ β 1 ∧ BlockPrimes c₁ c₂ c₃ K₁ K₂ β (6 * x + 1) ∧
@@ -750,8 +750,6 @@ theorem sqForm_iff {Semi : ℕ → Prop} {c₁ c₂ c₃ K₁ K₂ : ℕ} (hS : 
     (hP : Pattern c₁ c₂ c₃ K₁ K₂) (x s : ℕ) : SqForm Semi c₁ c₂ c₃ K₁ K₂ x s ↔ s = x ^ 2 :=
   ⟨sqForm_sound hS hc0 hc12 hc23 hK₂, fun h => h ▸ sqForm_complete hSemi hP x⟩
 
-end OneEq
-
 /-! ## Definability in a flat language with tests for prime squares and semiprimes -/
 
 /-- Squaring applied to definable functions, from a definition of the graph of squaring. -/
@@ -790,8 +788,6 @@ theorem mulDef_of_sqDef {m : ℕ} {R : Rels m} (hSq : LDef R {v : Fin 2 → ℕ 
     refine ⟨![(w 0 + w 1) ^ 2, w 0 ^ 2, w 1 ^ 2], rfl, rfl, rfl, ?_⟩
     show (w 0 + w 1) ^ 2 = w 0 ^ 2 + w 1 ^ 2 + 2 * w 2
     rw [h']; ring
-
-namespace OneEq
 
 section Def
 
@@ -893,7 +889,7 @@ theorem undecidable_of_pattern : ¬ ComputablePred (LSolvable R) :=
 
 end Def
 
-/-! ### The divisor function: the levels `τ = 3` and `τ = 4` -/
+/-! ## The divisor function: the levels `τ = 3` and `τ = 4` -/
 
 /-- `τ(n) = 2` exactly when `n` is prime. -/
 theorem card_divisors_eq_two_iff (n : ℕ) : n.divisors.card = 2 ↔ n.Prime := by
@@ -949,7 +945,8 @@ theorem two_le_of_card_divisors {n t : ℕ} (h : n.divisors.card = t) (ht : 2 �
 theorem card_divisors_eq_three_iff (n : ℕ) : n.divisors.card = 3 ↔ PSq n := by
   constructor
   · intro h
-    obtain ⟨p, k, m, hp, hk, -, hnm, hcard⟩ := card_divisors_split (two_le_of_card_divisors h (by norm_num))
+    obtain ⟨p, k, m, hp, hk, -, hnm, hcard⟩ :=
+      card_divisors_split (two_le_of_card_divisors h (by norm_num))
     rw [h] at hcard
     have ht : m.divisors.card = 1 := by
       rcases Nat.lt_or_ge m.divisors.card 2 with h2 | h2
@@ -998,21 +995,19 @@ theorem card_divisors_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne 
   rw [((Nat.coprime_primes hp hq).mpr hne).card_divisors_mul,
     (card_divisors_eq_two_iff p).mpr hp, (card_divisors_eq_two_iff q).mpr hq]
 
-end OneEq
-
 /-- `τ(x) = 3` (symbol `0`) and `τ(x) = 4` (symbol `1`); the second argument is not used. -/
 def RTau34 : Rels 2 := fun r x _ => (r = 0 ∧ x.divisors.card = 3) ∨ (r = 1 ∧ x.divisors.card = 4)
 
-theorem ldef_psq_tau34 : LDef RTau34 {v : Fin 1 → ℕ | OneEq.PSq (v 0)} :=
+theorem ldef_psq_tau34 : LDef RTau34 {v : Fin 1 → ℕ | PSq (v 0)} :=
   LDef.ext (ldef_atom (LAtom.rel 0 0 0)) (fun v => by
     show ((0 : Fin 2) = 0 ∧ (v 0).divisors.card = 3) ∨ ((0 : Fin 2) = 1 ∧ (v 0).divisors.card = 4)
-      ↔ OneEq.PSq (v 0)
+      ↔ PSq (v 0)
     constructor
     · rintro (⟨-, h⟩ | ⟨h, -⟩)
-      · exact (OneEq.card_divisors_eq_three_iff _).mp h
+      · exact (card_divisors_eq_three_iff _).mp h
       · exact absurd h (by decide)
     · intro h
-      exact Or.inl ⟨rfl, (OneEq.card_divisors_eq_three_iff _).mpr h⟩)
+      exact Or.inl ⟨rfl, (card_divisors_eq_three_iff _).mpr h⟩)
 
 theorem ldef_four_tau34 : LDef RTau34 {v : Fin 1 → ℕ | (v 0).divisors.card = 4} :=
   LDef.ext (ldef_atom (LAtom.rel 1 0 0)) (fun v => by
@@ -1026,13 +1021,12 @@ theorem ldef_four_tau34 : LDef RTau34 {v : Fin 1 → ℕ | (v 0).divisors.card =
       exact Or.inr ⟨rfl, h⟩)
 
 /-- **Linear equations with the tests `τ(x) = 3` and `τ(x) = 4` are undecidable**, given the prime
-pattern `OneEq.Pattern` (a consequence of the Green–Tao–Ziegler theorem for suitable constants; not
-formalized). No algorithm decides whether a finite system of formulas `x + y = z`, `x = c`,
-`τ(x) = 3`, `τ(x) = 4` has a solution in `ℕ`. -/
+pattern `Pattern`. No algorithm decides whether a finite system of formulas `x + y = z`,
+`x = c`, `τ(x) = 3`, `τ(x) = 4` has a solution in `ℕ`. -/
 theorem tau34_undecidable {c₁ c₂ c₃ K₁ K₂ : ℕ} (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃)
-    (hK₂ : 0 < K₂) (hP : OneEq.Pattern c₁ c₂ c₃ K₁ K₂) : ¬ ComputablePred (LSolvable RTau34) :=
-  OneEq.undecidable_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
-    (fun _ h => OneEq.semiT_of_card_four h)
-    (fun _ _ hp hq hne => OneEq.card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
+    (hK₂ : 0 < K₂) (hP : Pattern c₁ c₂ c₃ K₁ K₂) : ¬ ComputablePred (LSolvable RTau34) :=
+  undecidable_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
+    (fun _ h => semiT_of_card_four h)
+    (fun _ _ hp hq hne => card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
 
-end FlatLang
+end TauDepthOne

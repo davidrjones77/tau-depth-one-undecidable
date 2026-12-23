@@ -7,7 +7,7 @@ import TauDepthOne.Merge
 /-!
 # The prime pattern from the Green–Tao corollary, and the main theorems
 
-`FlatLang.GreenTaoCor` states Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*,
+`TauDepthOne.GreenTaoCor` states Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*,
 Ann. of Math. 171 (2010), 1753–1850, for open cones cut out by finitely many strict homogeneous
 linear inequalities; such a cone is open and convex, so this is a special case of the published
 statement. Finite complexity is replaced by its characterization in Lemma 1.6 there, in the strong
@@ -16,26 +16,25 @@ inverse conjecture `GI(s)` and the Möbius–nilsequences conjecture `MN(s)`, wh
 (Green–Tao–Ziegler, Ann. of Math. 176 (2012); Green–Tao, Ann. of Math. 175 (2012)).
 `GreenTaoCor` is not proved here; it is an explicit hypothesis.
 
-`FlatLang.OneEq.pattern_of_greenTao` derives the prime pattern `FlatLang.OneEq.Pattern c₁ c₂ c₃ 10 1`
+`TauDepthOne.pattern_of_greenTao` derives the prime pattern `TauDepthOne.Pattern c₁ c₂ c₃ 10 1`
 from it, for any `10 ≤ c₁ < c₂ < c₃` divisible by every prime below 29, and
-`FlatLang.OneEq.pattern_P` gives it for `c = (P, 2P, 3P)` with `P = 2·3·5·7·11·13·17·19·23`.
+`TauDepthOne.pattern_P` gives it for `c = (P, 2P, 3P)` with `P = 2·3·5·7·11·13·17·19·23`.
 
 Main theorems, assuming only `GreenTaoCor`:
-* `FlatLang.single_depth_one_tau_undecidable_of_greenTao`;
-* `FlatLang.single_depth_one_tau_re_of_greenTao`;
-* `FlatLang.single_depth_one_tau_param_undecidable_of_greenTao`.
+* `TauDepthOne.single_depth_one_tau_undecidable_of_greenTao`;
+* `TauDepthOne.single_depth_one_tau_re_of_greenTao`;
+* `TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao`.
 -/
 
-open PSH10
-
-namespace FlatLang
+namespace TauDepthOne
 
 /-- The value `c + Σ_k L_k n_k` of an affine form. -/
 def affV {δ : Type} [Fintype δ] (L : δ → ℤ) (c : ℤ) (n : δ → ℤ) : ℤ := c + ∑ k, L k * n k
 
 /-- **Green–Tao, Corollary 1.9, for polyhedral open cones** (with `GI` and `MN` discharged by
 Green–Tao–Ziegler and Green–Tao). Let `ψ_i(n) = c_i + L_i·n` (`i < t`, `t ≥ 1`) be affine forms on
-`ℤ^d` whose linear parts are nonzero and pairwise linearly independent, and let `K = {x : A_j·x > 0 for all j}`.
+`ℤ^d` whose linear parts are nonzero and pairwise linearly independent, and let
+`K = {x : A_j·x > 0 for all j}`.
 Suppose that for every prime `p` some `n ∈ ℤ^d` has every `ψ_i(n)` prime to `p`, and that some
 `n ∈ K ∩ ℤ^d` has every `L_i·n > 0`. Then infinitely many `n ∈ K ∩ ℤ^d` have every `ψ_i(n)` a
 (positive) prime. Used only as an explicit hypothesis. -/
@@ -114,9 +113,7 @@ theorem greenTao_fintype (hGT : GreenTaoCor) {ι δ α : Type} [Fintype ι] [Fin
   have := congrFun hxy (eδ.symm k)
   simpa using this
 
-namespace OneEq
-
-/-! ### The system of forms -/
+/-! ## The system of forms -/
 
 /-- Variables: `none` is `β`; `some (b, false)` and `some (b, true)` are `u_b` and `v_b`. -/
 abbrev GVar := Option (Fin 3 × Bool)
@@ -127,7 +124,8 @@ abbrev GForm := Option (Fin 3 × Fin 5 × Fin 7)
 /-- Cone inequalities: `β > 0` and, for each block, `v > β`, `v < 2β`, `u > 4β`, `u < 5β`. -/
 abbrev GCone := Option (Fin 3 × Fin 4)
 
-/-- Coefficient of `u` in direction `k`: the five forms are `u`, `v`, `u+v+3h`, `u−v+h`, `u+2v+2h`. -/
+/-- Coefficient of `u` in direction `k`; the five forms are `u`, `v`, `u+v+3h`, `u−v+h`,
+`u+2v+2h`. -/
 def dirA : Fin 5 → ℤ := ![1, 0, 1, 1, 1]
 /-- Coefficient of `v` in direction `k`. -/
 def dirB : Fin 5 → ℤ := ![0, 1, 1, -1, 2]
@@ -202,7 +200,7 @@ theorem affV_cone_some (n : GVar → ℤ) (b : Fin 3) (i : Fin 4) :
   rw [h]
   ring
 
-/-! ### Finite complexity: the linear parts are pairwise independent -/
+/-! ## Finite complexity: the linear parts are pairwise independent -/
 
 /-- A coordinate of block `b` where direction `k` has a nonzero coefficient. -/
 def bcoord (b : Fin 3) (k : Fin 5) : GVar := some (b, decide (k = 1))
@@ -264,16 +262,18 @@ theorem formL_ind {c₁ c₂ c₃ : ℤ} (h0 : 0 < c₁) (h12 : c₁ < c₂) (h2
         · exact dir_det k k' hk h
     · refine ⟨bcoord b k, bcoord b' k', ?_⟩
       simp only [bcoord, formL, ↓reduceIte, hb, Ne.symm hb, mul_zero]
-      exact mul_ne_zero (mul_ne_zero (liftS_ne j) (dir_at_ne k)) (mul_ne_zero (liftS_ne j') (dir_at_ne k'))
+      exact mul_ne_zero (mul_ne_zero (liftS_ne j) (dir_at_ne k))
+        (mul_ne_zero (liftS_ne j') (dir_at_ne k'))
 
-/-! ### Local solvability -/
+/-! ## Local solvability -/
 
 theorem liftS_sq (j : Fin 7) : liftS j * liftS j = 1 := by fin_cases j <;> simp [liftS]
 
 /-- One block is locally solvable at every prime. -/
 theorem block_local {p : ℕ} (hp : p.Prime) {c₁ c₂ c₃ : ℤ}
     (hc : p < 29 → ∀ j, (p : ℤ) ∣ liftG c₁ c₂ c₃ j) (h : ℤ) (hh : h % 6 = 1) :
-    ∃ u v : ℤ, ∀ k j, ¬ (p : ℤ) ∣ liftG c₁ c₂ c₃ j + liftS j * (dirA k * u + dirB k * v + dirE k * h) := by
+    ∃ u v : ℤ, ∀ k j,
+      ¬ (p : ℤ) ∣ liftG c₁ c₂ c₃ j + liftS j * (dirA k * u + dirB k * v + dirE k * h) := by
   have h2 := hp.two_le
   by_cases hp23 : p ≤ 3
   · have hdiv := hc (by omega)
@@ -417,7 +417,7 @@ theorem cone_box (B : ℤ) :
     simp at a0 a1 a2 a3
     cases f <;> constructor <;> omega
 
-/-! ### From prime values to the pattern -/
+/-! ## From prime values to the pattern -/
 
 /-- One tie from the seven prime lifts of one value `r`. -/
 theorem tie_of_lifts {c₁ c₂ c₃ r β : ℕ} {ri : ℤ} (h10 : 10 ≤ c₁) (h12 : c₁ < c₂) (h23 : c₂ < c₃)
@@ -545,24 +545,25 @@ theorem pattern_P (hGT : GreenTaoCor) :
     (fun p hp h29 => ⟨primorial23_dvd p hp h29, dvd_mul_of_dvd_right (primorial23_dvd p hp h29) _,
       dvd_mul_of_dvd_right (primorial23_dvd p hp h29) _⟩)
 
-end OneEq
+/-! ## The main theorems -/
 
 /-- **One equation in `+` and `τ` of nesting depth one is undecidable**, given the Green–Tao
-corollary `GreenTaoCor` (Ann. of Math. 171 (2010), Corollary 1.9, with `GI` and `MN` proved by
-Green–Tao–Ziegler and Green–Tao; not formalized). -/
+corollary `GreenTaoCor`. No computable predicate agrees with solvability in `ℕ` on the single
+equations `s = t` whose sides are built from variables, numerals, `+` and `τ`, with `τ` applied
+only to `τ`-free terms. -/
 theorem single_depth_one_tau_undecidable_of_greenTao (hGT : GreenTaoCor) (P : Eqn ℕ → Prop)
     (hP : ∀ e : Eqn ℕ, e.lhs.depth ≤ 1 → e.rhs.depth ≤ 1 →
       (P e ↔ ∃ w : ℕ → ℕ, e.lhs.evalTau w = e.rhs.evalTau w)) : ¬ ComputablePred P :=
-  single_depth_one_tau_undecidable (by norm_num [OneEq.primorial23]) (by norm_num [OneEq.primorial23])
-    (by norm_num [OneEq.primorial23]) (by norm_num) (OneEq.pattern_P hGT) P hP
+  single_depth_one_tau_undecidable (by norm_num [primorial23]) (by norm_num [primorial23])
+    (by norm_num [primorial23]) (by norm_num) (pattern_P hGT) P hP
 
 /-- **Every computably enumerable set is defined by one depth-one equation in `+` and `τ`**, with
 variable `0` as the parameter, given the Green–Tao corollary. -/
 theorem single_depth_one_tau_re_of_greenTao (hGT : GreenTaoCor) {p : ℕ → Prop} (hp : REPred p) :
     ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
       ∀ n : ℕ, p n ↔ ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w :=
-  single_depth_one_tau_re (by norm_num [OneEq.primorial23]) (by norm_num [OneEq.primorial23])
-    (by norm_num [OneEq.primorial23]) (by norm_num) (OneEq.pattern_P hGT) hp
+  single_depth_one_tau_re (by norm_num [primorial23]) (by norm_num [primorial23])
+    (by norm_num [primorial23]) (by norm_num) (pattern_P hGT) hp
 
 /-- **One fixed depth-one equation in `+` and `τ` with a parameter**, given the Green–Tao corollary:
 its solvability with variable `0` set to `n` is not a computable predicate of `n`. -/
@@ -570,8 +571,8 @@ theorem single_depth_one_tau_param_undecidable_of_greenTao (hGT : GreenTaoCor) :
     ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
       ¬ ComputablePred fun n : ℕ =>
         ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w :=
-  single_depth_one_tau_param_undecidable (by norm_num [OneEq.primorial23])
-    (by norm_num [OneEq.primorial23]) (by norm_num [OneEq.primorial23]) (by norm_num)
-    (OneEq.pattern_P hGT)
+  single_depth_one_tau_param_undecidable (by norm_num [primorial23])
+    (by norm_num [primorial23]) (by norm_num [primorial23]) (by norm_num)
+    (pattern_P hGT)
 
-end FlatLang
+end TauDepthOne

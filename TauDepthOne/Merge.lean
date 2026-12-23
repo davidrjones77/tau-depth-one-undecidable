@@ -10,28 +10,24 @@ import TauDepthOne.Tie
 A condition `l = r` between terms is *bounded below* when `r ≤ l + 4` under every assignment.
 Finitely many bounded-below conditions are equivalent to one equation: with weights
 `W = 20 T + 1` (where `T` is the total weight of the conditions after it), a weighted sum of the
-differences vanishes only if every difference vanishes (`FlatLang.OneEq.wmerge_eq_iff`). Modulo 5
+differences vanishes only if every difference vanishes (`TauDepthOne.wmerge_eq_iff`). Modulo 5
 the first difference is divisible by 5, so it is not in `{-4, …, -1}`; if it is positive, the sum
 is positive.
 
 A `Kit` packages what a unary function `f` must provide: a one-sided test for powers of two (for an
-equality gadget) and two level tests. `FlatLang.OneEq.mergeEq_iff` turns every finite system of
+equality gadget) and two level tests. `TauDepthOne.mergeEq_iff` turns every finite system of
 linear equations and level tests into one equation in `+` and `f` of nesting depth at most one
-(`FlatLang.OneEq.depth_mergeEq`), by a primitive recursive map (`FlatLang.OneEq.primrec_mergeEq`).
+(`TauDepthOne.depth_mergeEq`), by a primitive recursive map (`TauDepthOne.primrec_mergeEq`).
 
-For `τ` (`FlatLang.OneEq.tauKit`: `τ(2n) = τ(n) + 1` exactly at the powers of two, levels `τ = 3`
-and `τ = 4`) this gives the main theorems in terms of the prime pattern `FlatLang.OneEq.Pattern`:
-`FlatLang.single_depth_one_tau_undecidable`, `FlatLang.single_depth_one_tau_re` and
-`FlatLang.single_depth_one_tau_param_undecidable`.
+For `τ` (`TauDepthOne.tauKit`: `τ(2n) = τ(n) + 1` exactly at the powers of two, levels `τ = 3`
+and `τ = 4`) this gives the main theorems in terms of the prime pattern `TauDepthOne.Pattern`:
+`TauDepthOne.single_depth_one_tau_undecidable`, `TauDepthOne.single_depth_one_tau_re` and
+`TauDepthOne.single_depth_one_tau_param_undecidable`.
 -/
 
-open PSH10
+namespace TauDepthOne
 
-namespace FlatLang
-
-namespace OneEq
-
-/-! ### Powers of two -/
+/-! ## Powers of two -/
 
 /-- Two powers of two add up to a power of two only when they are equal. -/
 theorem two_pow_add_two_pow {i j k : ℕ} (h : 2 ^ i + 2 ^ j = 2 ^ k) : i = j := by
@@ -57,7 +53,7 @@ theorem wit_spec (a : ℕ) : a + wit a + 1 = 2 ^ (a + 1) := by
   unfold wit
   omega
 
-/-! ### Weighted merging -/
+/-! ## Weighted merging -/
 
 /-- Evaluation of a term with a unary function `f` in place of `τ`. -/
 def evalF (f : ℕ → ℕ) (w : ℕ → ℕ) : Tm ℕ → ℕ
@@ -142,7 +138,7 @@ theorem wmerge_eq_iff (f : ℕ → ℕ) (w : ℕ → ℕ) (cs : List (Tm ℕ × 
     · rintro ⟨e1, e2⟩
       rw [e1, ih'.mpr e2]
 
-/-! ### The divisor function at `2n` -/
+/-! ## The divisor function at `2n` -/
 
 theorem card_divisors_two_pow_mul (k m : ℕ) (hm : Odd m) :
     (2 ^ k * m).divisors.card = (k + 1) * m.divisors.card := by
@@ -179,7 +175,7 @@ theorem tau_two_mul_eq_iff {n : ℕ} (hn : 1 ≤ n) :
     subst hm1
     simp
 
-/-! ### The kit of a unary function, and the single equation of a system -/
+/-! ## The kit of a unary function, and the single equation of a system -/
 
 /-- What a unary function `f` must provide, as terms: a one-sided test for powers of two, and the
 right sides of two level tests `f(t) = lvR j t` (`j = 0, 1`) that are bounded below. -/
@@ -428,7 +424,7 @@ theorem mergeEq_iff (S : List (LAtom 2 ℕ)) :
 
 end Merge
 
-/-! ### Depth and computability of the single equation -/
+/-! ## Depth and computability of the single equation -/
 
 theorem depth_smul (n : ℕ) {t : Tm ℕ} (ht : t.depth ≤ 1) : (smul n t).depth ≤ 1 := by
   induction n with
@@ -574,7 +570,7 @@ theorem single_undecidable_of_kit {R : Rels 2} (K : Kit)
       (mergeEq_iff hV S).trans (hP _ (depth_mergeEq K S).1 (depth_mergeEq K S).2).symm⟩ :
       LSolvable R ≤₀ P) h)
 
-/-! ### The divisor function -/
+/-! ## The divisor function -/
 
 /-- The kit of the divisor function: `τ(2n) = τ(n) + 1` tests powers of two; the levels are
 `τ = 3` and `τ = 4`. -/
@@ -613,7 +609,7 @@ theorem tauKit_levels (r : Fin 2) (n y : ℕ) : tauKit.f n = tauKit.VR r n ↔ R
   · simp
   · simp
 
-/-! ### A parameter -/
+/-! ## A parameter -/
 
 /-- `mergeEq_iff` with variable `0` kept as a parameter. -/
 theorem mergeEq_iff_param {K : Kit} {R : Rels 2}
@@ -674,8 +670,6 @@ theorem single_param_undecidable_of_kit {R : Rels 2} (K : Kit)
   exact ⟨mergeEq K F, (depth_mergeEq K F).1, (depth_mergeEq K F).2,
     fun hc => hF (ComputablePred.of_eq hc (fun n => (mergeEq_iff_param hV F n).symm))⟩
 
-end OneEq
-
 /-! ## The main theorems, in terms of the prime pattern -/
 
 section Pattern
@@ -683,54 +677,52 @@ section Pattern
 variable {c₁ c₂ c₃ K₁ K₂ : ℕ}
 
 /-- **One equation in `+` and `τ` of nesting depth one is undecidable**, given the prime pattern
-`OneEq.Pattern` (a consequence of the Green–Tao–Ziegler theorem for suitable constants; not
-formalized). No computable predicate agrees with solvability in `ℕ` on the single equations
-`s = t` in which `s`, `t` are built from variables, numerals, `+` and `τ` and `τ` is applied only
-to `τ`-free terms. -/
+`Pattern`. No computable predicate agrees with solvability in `ℕ` on the single equations `s = t`
+whose sides are built from variables, numerals, `+` and `τ`, with `τ` applied only to `τ`-free
+terms. -/
 theorem single_depth_one_tau_undecidable (hc0 : 0 < c₁) (hc12 : c₁ < c₂)
-    (hc23 : c₂ < c₃) (hK₂ : 0 < K₂) (hPat : OneEq.Pattern c₁ c₂ c₃ K₁ K₂) (P : Eqn ℕ → Prop)
+    (hc23 : c₂ < c₃) (hK₂ : 0 < K₂) (hPat : Pattern c₁ c₂ c₃ K₁ K₂) (P : Eqn ℕ → Prop)
     (hP : ∀ e : Eqn ℕ, e.lhs.depth ≤ 1 → e.rhs.depth ≤ 1 →
       (P e ↔ ∃ w : ℕ → ℕ, e.lhs.evalTau w = e.rhs.evalTau w)) : ¬ ComputablePred P :=
-  OneEq.single_undecidable_of_kit OneEq.tauKit OneEq.tauKit_levels
+  single_undecidable_of_kit tauKit tauKit_levels
     (tau34_undecidable hc0 hc12 hc23 hK₂ hPat) P
     (fun e h1 h2 => by
       rw [hP e h1 h2]
-      simp only [OneEq.evalTau_eq])
+      simp only [evalTau_eq])
 
 /-- Multiplication is existentially definable from `+` and the tests `τ = 3`, `τ = 4`, given the
 prime pattern. -/
 theorem tau34_mulDef (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃) (hK₂ : 0 < K₂)
-    (hP : OneEq.Pattern c₁ c₂ c₃ K₁ K₂) : LDef RTau34 {v : Fin 3 → ℕ | v 2 = v 0 * v 1} :=
-  OneEq.mulDef_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
-    (fun _ h => OneEq.semiT_of_card_four h)
-    (fun _ _ hp hq hne => OneEq.card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
+    (hP : Pattern c₁ c₂ c₃ K₁ K₂) : LDef RTau34 {v : Fin 3 → ℕ | v 2 = v 0 * v 1} :=
+  mulDef_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
+    (fun _ h => semiT_of_card_four h)
+    (fun _ _ hp hq hne => card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
 
 /-- **Every computably enumerable set is defined by one equation of depth one in `+` and `τ`**,
-given the prime pattern `OneEq.Pattern` (a consequence of the Green–Tao–Ziegler theorem for suitable
-constants; not formalized): `p n` holds exactly when the equation `e` has a solution in `ℕ` in
-which variable `0` has the value `n`. One direction of "exactly the computably enumerable sets". -/
+given the prime pattern `Pattern`: `p n` holds exactly when the equation `e` has a solution in `ℕ`
+in which variable `0` has the value `n`. -/
 theorem single_depth_one_tau_re (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃) (hK₂ : 0 < K₂)
-    (hPat : OneEq.Pattern c₁ c₂ c₃ K₁ K₂) {p : ℕ → Prop} (hp : REPred p) :
+    (hPat : Pattern c₁ c₂ c₃ K₁ K₂) {p : ℕ → Prop} (hp : REPred p) :
     ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
       ∀ n : ℕ, p n ↔ ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w := by
-  obtain ⟨e, h1, h2, h⟩ := OneEq.single_re_of_kit OneEq.tauKit OneEq.tauKit_levels
+  obtain ⟨e, h1, h2, h⟩ := single_re_of_kit tauKit tauKit_levels
     (tau34_mulDef hc0 hc12 hc23 hK₂ hPat) hp
   refine ⟨e, h1, h2, fun n => ?_⟩
   rw [h n]
-  simp only [OneEq.evalTau_eq]
+  simp only [evalTau_eq]
 
 /-- **One fixed equation of depth one in `+` and `τ` with a parameter**, given the prime pattern:
 its solvability with variable `0` set to `n` is not a computable predicate of `n`. -/
 theorem single_depth_one_tau_param_undecidable (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃)
-    (hK₂ : 0 < K₂) (hPat : OneEq.Pattern c₁ c₂ c₃ K₁ K₂) :
+    (hK₂ : 0 < K₂) (hPat : Pattern c₁ c₂ c₃ K₁ K₂) :
     ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
       ¬ ComputablePred fun n : ℕ =>
         ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w := by
-  obtain ⟨e, h1, h2, h⟩ := OneEq.single_param_undecidable_of_kit OneEq.tauKit OneEq.tauKit_levels
+  obtain ⟨e, h1, h2, h⟩ := single_param_undecidable_of_kit tauKit tauKit_levels
     (tau34_mulDef hc0 hc12 hc23 hK₂ hPat)
   refine ⟨e, h1, h2, fun hc => h (ComputablePred.of_eq hc (fun n => ?_))⟩
-  simp only [OneEq.evalTau_eq]
+  simp only [evalTau_eq]
 
 end Pattern
 
-end FlatLang
+end TauDepthOne

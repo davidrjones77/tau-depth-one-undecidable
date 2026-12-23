@@ -1,14 +1,18 @@
+/-
+Copyright (c) 2026 David R. Jones. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import TauDepthOne.DPRM.BoundedQuantifier
 
 /-!
-# DPRM, part 2: r.e. sets are Diophantine; Hilbert's tenth problem
+# The DPRM theorem, part 2: computably enumerable sets are Diophantine
 
-Pairing and the β-function are Diophantine; primitive recursive functions are Diophantine
-(`DPRM.primrec_dioph`); recursively enumerable sets are Diophantine (`DPRM.re_dioph`, unary form);
-Hilbert's tenth problem is unsolvable (`DPRM.hilbert_tenth`).
+Pairing and the β-function are Diophantine, primitive recursive functions are Diophantine
+(`DPRM.primrec_dioph`), computably enumerable sets are Diophantine (`DPRM.re_dioph`, unary form),
+and Hilbert's tenth problem is unsolvable (`DPRM.hilbert_tenth`).
 -/
 
-open ArithmeticFunction Finset
+open Finset
 
 namespace DPRM
 
@@ -167,7 +171,8 @@ open Dioph Nat.Partrec
 /-- **DPRM**: every recursively enumerable predicate on `ℕ` is Diophantine. -/
 theorem re_dioph {p : ℕ → Prop} (hp : REPred p) : Dioph {v : Unit → ℕ | p (v ())} := by
   classical
-  have hF : Nat.Partrec fun n => (Part.assert (p n) fun _ => Part.some ()).map (fun _ => (0 : ℕ)) := by
+  have hF : Nat.Partrec fun n =>
+      (Part.assert (p n) fun _ => Part.some ()).map (fun _ => (0 : ℕ)) := by
     have : Partrec fun n : ℕ => (Part.assert (p n) fun _ => Part.some ()).map
         (fun _ : Unit => (0 : ℕ)) :=
       Partrec.map hp ((Computable.const 0).comp Computable.snd).to₂
@@ -202,7 +207,7 @@ theorem re_dioph {p : ℕ → Prop} (hp : REPred p) : Dioph {v : Unit → ℕ | 
   show (∃ k, G (Nat.pair k (v ())) ≠ 0) ↔ p (v ())
   exact (hkey _).symm
 
-/-! ## Step 4: Hilbert's tenth problem -/
+/-! ## Hilbert's tenth problem -/
 
 /-- **Hilbert's tenth problem is unsolvable**: there is a polynomial `P` such that solvability of
 `P(n, t) = 0` in `t` is not a computable predicate of `n`. -/

@@ -12,10 +12,10 @@ Terms are built from variables, numerals, `+` and `τ`, where `τ(n)` is the num
 of `τ`; the main theorems concern equations whose two sides have depth at most one.
 
 Equations over `ℕ`-indexed variables are coded by an explicit bijection with `ℕ`
-(`PSH10.Tm.encodeNat`), which makes them data for `ComputablePred` and `REPred`.
+(`TauDepthOne.Tm.encodeNat`), which makes them data for `ComputablePred` and `REPred`.
 -/
 
-namespace PSH10
+namespace TauDepthOne
 
 /-- Terms built from variables, numerals, `+` and `τ`. -/
 inductive Tm (ι : Type) where
@@ -70,19 +70,21 @@ def decodeNat (n : ℕ) : Tm ℕ :=
 
 theorem decodeNat_encodeNat : ∀ t : Tm ℕ, decodeNat (encodeNat t) = t
   | var x => by
-      rw [encodeNat, decodeNat, dif_pos (by omega)]
+      rw [encodeNat, decodeNat, dite_eq_left (by omega)]
       congr 1; omega
   | num n => by
-      rw [encodeNat, decodeNat, dif_neg (by omega), dif_pos (by omega)]
+      rw [encodeNat, decodeNat, dite_eq_right (by omega), dite_eq_left (by omega)]
       congr 1; omega
   | add a b => by
       have h : (4 * Nat.pair (encodeNat a) (encodeNat b) + 2) / 4
           = Nat.pair (encodeNat a) (encodeNat b) := by omega
-      rw [encodeNat, decodeNat, dif_neg (by omega), dif_neg (by omega), dif_pos (by omega)]
+      rw [encodeNat, decodeNat, dite_eq_right (by omega), dite_eq_right (by omega),
+        dite_eq_left (by omega)]
       simp only [h, Nat.unpair_pair, decodeNat_encodeNat a, decodeNat_encodeNat b]
   | tau a => by
       have h : (4 * encodeNat a + 3) / 4 = encodeNat a := by omega
-      rw [encodeNat, decodeNat, dif_neg (by omega), dif_neg (by omega), dif_neg (by omega)]
+      rw [encodeNat, decodeNat, dite_eq_right (by omega), dite_eq_right (by omega),
+        dite_eq_right (by omega)]
       simp only [h, decodeNat_encodeNat a]
 
 theorem encodeNat_decodeNat (n : ℕ) : encodeNat (decodeNat n) = n := by
@@ -156,4 +158,4 @@ theorem not_computablePred_of_reduce {α : Type} [Primcodable α] {P : α → Pr
   rw [← this]
   exact propext (hPQ n).symm
 
-end PSH10
+end TauDepthOne

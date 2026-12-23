@@ -1,26 +1,27 @@
+/-
+Copyright (c) 2026 David R. Jones. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import Mathlib
 
 /-!
-# DPRM, part 1: the bounded universal quantifier theorem
+# The DPRM theorem, part 1: the bounded universal quantifier theorem
 
-Binomial coefficients, factorials and products of arithmetic progressions are Diophantine; Davis's
-bounded universal quantifier theorem `DPRM.forall_lt_dioph`. Built on Mathlib's `Dioph` and
-`pow_dioph` (exponentiation is Diophantine, Carneiro).
--/
-
-open ArithmeticFunction Finset
-
-/-!
-# DPRM, step 1a: binomial coefficients are Diophantine
-
-`choose n k` is the `k`-th digit of `(u + 1)^n` in base `u = 2^n + 1`.
+Binomial coefficients, factorials and products of arithmetic progressions are Diophantine, and
+Davis's bounded universal quantifier theorem holds (`DPRM.forall_lt_dioph`). Built on Mathlib's
+`Dioph` and `pow_dioph` (exponentiation is Diophantine).
 -/
 
 open Finset
 
 namespace DPRM
 
-/-- Digit extraction: for digits `a j < u`, the `k`-th base-`u` digit of `Σ_{j<n} a j u^j` is `a k`. -/
+/-! ## Binomial coefficients
+
+`choose n k` is the `k`-th digit of `(u + 1)^n` in base `u = 2^n + 1`. -/
+
+/-- Digit extraction: for digits `a j < u`, the `k`-th base-`u` digit of `Σ_{j<n} a j u^j`
+is `a k`. -/
 theorem digit_extract (u : ℕ) (hu : 0 < u) :
     ∀ (k n : ℕ) (a : ℕ → ℕ), (∀ j, a j < u) →
       (∑ j ∈ range n, a j * u ^ j) / u ^ k % u = if k < n then a k else 0 := by
@@ -32,7 +33,7 @@ theorem digit_extract (u : ℕ) (hu : 0 < u) :
     | zero => simp
     | succ m =>
       rw [Finset.sum_range_succ']
-      simp only [pow_zero, mul_one, Nat.div_one, if_pos (Nat.succ_pos m)]
+      simp only [pow_zero, mul_one, Nat.div_one, ite_eq_left (Nat.succ_pos m)]
       have : ∑ j ∈ range m, a (j + 1) * u ^ (j + 1) = u * ∑ j ∈ range m, a (j + 1) * u ^ j := by
         rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j _; ring
       rw [this, add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (ha 0)]
@@ -50,8 +51,8 @@ theorem digit_extract (u : ℕ) (hu : 0 < u) :
         rw [add_comm, Nat.add_mul_div_left _ _ hu, Nat.div_eq_of_lt (ha 0), zero_add]
       rw [hdiv, ih m (fun j => a (j + 1)) (fun j => ha (j + 1))]
       by_cases h : k < m
-      · rw [if_pos h, if_pos (by omega)]
-      · rw [if_neg h, if_neg (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by omega)]
+      · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 /-- `choose n k = ((u + 1)^n / u^k) % u` with `u = 2^n + 1`. -/
 theorem choose_eq_digit (n k : ℕ) :
@@ -81,7 +82,7 @@ theorem choose_dioph {α : Type} {f g : (α → ℕ) → ℕ} (df : DiophFn f) (
     funext v; exact choose_eq_digit _ _
   rw [e]; exact hC
 
-/-! ## Step 1b: factorials are Diophantine -/
+/-! ## Factorials are Diophantine -/
 
 theorem pow_le_desc (r : ℕ) : ∀ n, n ≤ r →
     r ^ (n + 1) ≤ r * r.descFactorial n + n ^ 2 * r ^ n := by
@@ -117,7 +118,8 @@ theorem pow_le_desc (r : ℕ) : ∀ n, n ≤ r →
 theorem factorial_eq_div (n r : ℕ) (hr : (n.factorial + 1) * n ^ 2 < r) (hrn : n ≤ r) :
     n.factorial = r ^ n / r.choose n := by
   have hC : 0 < r.choose n := Nat.choose_pos hrn
-  have hD : r.descFactorial n = n.factorial * r.choose n := Nat.descFactorial_eq_factorial_mul_choose r n
+  have hD : r.descFactorial n = n.factorial * r.choose n :=
+    Nat.descFactorial_eq_factorial_mul_choose r n
   symm
   apply Nat.div_eq_of_lt_le
   · rw [← hD]; exact Nat.descFactorial_le_pow r n
@@ -136,9 +138,10 @@ theorem factorial_eq_div (n r : ℕ) (hr : (n.factorial + 1) * n ^ 2 < r) (hrn :
     have h1 : F * (r * A) ≤ F * (r * (F * C)) + F * (n ^ 2 * A) := by
       have := Nat.mul_le_mul_left F hP; nlinarith [this]
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     -- (F+1) * C ≤ A
-    have h2 : r * (F * ((F + 1) * C)) ≤ r * (F * A) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hcon)
+    have h2 : r * (F * ((F + 1) * C)) ≤ r * (F * A) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hcon)
     have h3 : (F + 1) * n ^ 2 * A < r * A := Nat.mul_lt_mul_of_pos_right hr hA
     nlinarith [h1, h2, h3]
 
@@ -147,7 +150,8 @@ open Dioph in
 theorem factorial_dioph {α : Type} {f : (α → ℕ) → ℕ} (df : DiophFn f) :
     DiophFn fun v => (f v).factorial := by
   have hr : DiophFn fun v : α → ℕ => 2 * f v ^ (f v + 2) + 1 :=
-    add_dioph (mul_dioph (const_dioph 2) (pow_dioph df (add_dioph df (const_dioph 2)))) (const_dioph 1)
+    add_dioph (mul_dioph (const_dioph 2) (pow_dioph df (add_dioph df (const_dioph 2))))
+      (const_dioph 1)
   have h := div_dioph (pow_dioph hr df) (choose_dioph hr df)
   have e : (fun v => (f v).factorial) =
       fun v => (2 * f v ^ (f v + 2) + 1) ^ f v / (2 * f v ^ (f v + 2) + 1).choose (f v) := by
@@ -171,7 +175,7 @@ theorem factorial_dioph {α : Type} {f : (α → ℕ) → ℕ} (df : DiophFn f) 
       omega
   rw [e]; exact h
 
-/-! ## Step 1c: products of arithmetic progressions -/
+/-! ## Products of arithmetic progressions -/
 
 /-- `∏_{k<y} (a + b(k+1))`. -/
 def prodAP (a b y : ℕ) : ℕ := ∏ k ∈ range y, (a + b * (k + 1))
@@ -229,7 +233,7 @@ theorem prodAP_iff (a b y z : ℕ) (hb : 1 ≤ b) :
     have h := hz.trans (hcong q hq)
     exact Nat.ModEq.eq_of_lt_of_lt h hzM (prodAP_lt a b y hb)
 
-/-! ## Step 1d: three facts about `Poly` -/
+/-! ## Three facts about `Poly` -/
 
 /-- A polynomial depends on finitely many variables. -/
 theorem poly_finite_support {γ : Type*} (p : Poly γ) :
@@ -280,10 +284,11 @@ theorem poly_modEq {γ : Type*} (p : Poly γ) (m : ℤ) (w w' : γ → ℕ)
   | H3 f g hf hg => simp only [Poly.sub_apply]; exact hf.sub hg
   | H4 f g hf hg => simp only [Poly.mul_apply]; exact hf.mul hg
 
-/-! ## Step 1e: number theory for the bounded quantifier theorem -/
+/-! ## Number theory for the bounded quantifier theorem -/
 
-theorem prime_dvd_mod_gt {Q k p : ℕ} (hp : p.Prime) (h : p ∣ 1 + (k + 1) * Q.factorial) : Q < p := by
-  by_contra hle; push_neg at hle
+theorem prime_dvd_mod_gt {Q k p : ℕ} (hp : p.Prime) (h : p ∣ 1 + (k + 1) * Q.factorial) :
+    Q < p := by
+  by_contra hle; push Not at hle
   have h1 : p ∣ Q.factorial := Nat.dvd_factorial hp.pos hle
   have h2 : p ∣ (k + 1) * Q.factorial := Dvd.dvd.mul_left h1 _
   have : p ∣ 1 := (Nat.dvd_add_right h2).mp (by rwa [add_comm] at h)
@@ -321,7 +326,8 @@ theorem moduli_coprime {Q n k l : ℕ} (hQ : n ≤ Q) (hk : k < n) (hl : l < n) 
     exact ht (Nat.dvd_factorial hp.pos this)
   · exact ht (by exact_mod_cast h)
 
-/-- If `m` divides both `1 + (c+1)t` and `1 + (k+1)t` and is coprime to `t`, then `c ≡ k (mod m)`. -/
+/-- If `m` divides both `1 + (c+1)t` and `1 + (k+1)t` and is coprime to `t`, then
+`c ≡ k (mod m)`. -/
 theorem cong_of_dvd {m c k t : ℤ} (h1 : m ∣ 1 + (c + 1) * t) (h2 : m ∣ 1 + (k + 1) * t)
     (hcop : IsCoprime m t) : c ≡ k [ZMOD m] := by
   have h := dvd_sub h1 h2
@@ -334,7 +340,7 @@ theorem dvd_descFactorial_of_cong {m a j u : ℕ} (hj : j ≤ u) (h : (a : ℤ) 
     m ∣ a.descFactorial (u + 1) := by
   by_cases ha : a < u + 1
   · rw [Nat.descFactorial_eq_zero_iff_lt.mpr ha]; exact dvd_zero _
-  · push_neg at ha
+  · push Not at ha
     rw [Nat.descFactorial_eq_prod_range]
     have hmem : j ∈ range (u + 1) := Finset.mem_range.mpr (by omega)
     have hdj : m ∣ a - j := by
@@ -347,9 +353,9 @@ theorem cong_of_prime_dvd_descFactorial {p a u : ℕ} (hp : p.Prime)
     (h : p ∣ a.descFactorial (u + 1)) : ∃ j ≤ u, (a : ℤ) ≡ j [ZMOD p] := by
   by_cases ha : a ≤ u
   · exact ⟨a, ha, Int.ModEq.refl _⟩
-  · push_neg at ha
+  · push Not at ha
     rw [Nat.descFactorial_eq_prod_range] at h
-    obtain ⟨i, hi, hdi⟩ := (Prime.dvd_finset_prod_iff hp.prime _).mp h
+    obtain ⟨i, hi, hdi⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp h
     refine ⟨i, by simp at hi; omega, ?_⟩
     have hi' : i ≤ a := by simp at hi; omega
     apply Int.ModEq.symm
@@ -357,7 +363,7 @@ theorem cong_of_prime_dvd_descFactorial {p a u : ℕ} (hp : p.Prime)
     have e : ((a - i : ℕ) : ℤ) = (a : ℤ) - i := by push_cast [hi']; ring
     rw [← e]; exact_mod_cast hdi
 
-/-! ## Step 1f: the core of the bounded quantifier theorem (Davis) -/
+/-! ## The core of the bounded quantifier theorem (Davis) -/
 
 local infixr:67 " ::ₒ " => Option.elim'
 local infixr:65 " ⊗ " => Sum.elim
@@ -372,7 +378,7 @@ theorem prodAP_mod_t (t n : ℕ) : prodAP 1 t n % t = 1 % t := by
 theorem prodAP_ge (t n : ℕ) (hn : 1 ≤ n) : 1 + t ≤ prodAP 1 t n := by
   unfold prodAP
   have h0 : (0 : ℕ) ∈ range n := Finset.mem_range.mpr hn
-  have := Finset.single_le_prod' (f := fun k => 1 + t * (k + 1))
+  have := Finset.single_le_prod (f := fun k => 1 + t * (k + 1))
     (fun k _ => by show 1 ≤ 1 + t * (k + 1); omega) h0
   simpa using this
 
@@ -381,7 +387,8 @@ theorem prodAP_eq_prod_moduli (t n : ℕ) :
   unfold prodAP; apply Finset.prod_congr rfl; intro k _; ring
 
 theorem prod_dvd_of_pairwise_coprime {s : Finset ℕ} {m : ℕ → ℕ}
-    (hcop : Set.Pairwise (s : Set ℕ) (Function.onFun Nat.Coprime m)) {z : ℤ} (h : ∀ k ∈ s, (m k : ℤ) ∣ z) :
+    (hcop : Set.Pairwise (s : Set ℕ) (Function.onFun Nat.Coprime m)) {z : ℤ}
+    (h : ∀ k ∈ s, (m k : ℤ) ∣ z) :
     ((∏ k ∈ s, m k : ℕ) : ℤ) ∣ z := by
   push_cast
   exact Finset.prod_dvd_of_coprime
@@ -451,11 +458,11 @@ theorem bqt_core {α β : Type} (p q : Poly (Option α ⊕ β)) (Fβ : Finset β
     have ha : ∀ k < n, ∀ i, (a i : ℤ) ≡ (T' k i : ℤ) [ZMOD m k] := by
       intro k hk i
       by_cases hi : i ∈ Fβ
-      · simp only [a, hi, if_true]
+      · simp only [a, hi, ite_true]
         exact Int.natCast_modEq_iff.mpr
           ((Nat.chineseRemainderOfFinset (fun k => T' k i) m (range n) hm0 hcop).2 k
             (Finset.mem_range.mpr hk))
-      · simp only [a, T', hi, if_false]; rfl
+      · simp only [a, T', hi, ite_false]; rfl
     have hmk_dvd : ∀ k < n, m k ∣ prodAP 1 t n := by
       intro k hk; rw [prodAP_eq_prod_moduli]
       exact Finset.dvd_prod_of_mem _ (Finset.mem_range.mpr hk)
@@ -468,7 +475,8 @@ theorem bqt_core {α β : Type} (p q : Poly (Option α ⊕ β)) (Fβ : Finset β
     refine ⟨u, c1 - 1, a, hM, ?_, ?_⟩
     · intro i hi
       rw [hM, prodAP_eq_prod_moduli]
-      have : ((∏ k ∈ range n, m k : ℕ) : ℤ) ∣ (((u + 1).factorial * (a i).choose (u + 1) : ℕ) : ℤ) := by
+      have : ((∏ k ∈ range n, m k : ℕ) : ℤ) ∣
+          (((u + 1).factorial * (a i).choose (u + 1) : ℕ) : ℤ) := by
         apply prod_dvd_of_pairwise_coprime hcop
         intro k hk
         have hk' : k < n := Finset.mem_range.mp hk
@@ -531,8 +539,8 @@ theorem bqt_core {α β : Type} (p q : Poly (Option α ⊕ β)) (Fβ : Finset β
       · exact hck.symm
       · rfl
       · by_cases hi : i ∈ Fβ
-        · simp only [Sum.elim_inr, t', a', hi, if_true]; exact (hJc i hi).symm
-        · simp only [Sum.elim_inr, t', a', hi, if_false]; rfl)
+        · simp only [Sum.elim_inr, t', a', hi, ite_true]; exact (hJc i hi).symm
+        · simp only [Sum.elim_inr, t', a', hi, ite_false]; rfl)
     have hdiv : (pk : ℤ) ∣ p ((c ::ₒ v) ⊗ a) := dvd_trans (by exact_mod_cast hpM) h3
     have hdiv' : (pk : ℤ) ∣ p ((k ::ₒ v) ⊗ t') := by
       have h4 := hcongr.symm.dvd
@@ -597,7 +605,7 @@ theorem dioph_finset_forall {γ ι : Type} (s : Finset ι) (S : ι → Set (γ �
     have d1 := h i (Finset.mem_insert_self i s)
     have d2 := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
     exact Dioph.ext (Dioph.inter d1 d2) (fun w => by
-      simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Finset.mem_insert, forall_eq_or_imp])
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Finset.mem_insert, forall_eq_or_imp])
 
 end Packaging
 
@@ -709,7 +717,8 @@ theorem forall_lt_dioph {α : Type} {S : Set (Option α → ℕ)} (dS : Dioph S)
     · intro i hi
       show 1 + (c + 1) * Q.factorial ∣ (u + 1).factorial * (a i).choose (u + 1)
       exact c2 i hi
-    · show 1 + (c + 1) * Q.factorial ∣ (p.map σp (v ⊗ Sum.elim ![u, c, f v, Q, Q.factorial] a)).natAbs
+    · show 1 + (c + 1) * Q.factorial ∣
+        (p.map σp (v ⊗ Sum.elim ![u, c, f v, Q, Q.factorial] a)).natAbs
       rw [Poly.map_apply, comp_σp]
       exact Int.natCast_dvd.mp c3
 

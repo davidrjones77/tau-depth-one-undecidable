@@ -2,10 +2,6 @@
 
 David R. Jones · December 2026
 
-> **Status (23 December 2026).** This repository is being set up. The licences and this README are in place. The Lean
-> sources, the build check and the article are being added. Until they are, the theorem names below refer to the
-> development in which the proof was carried out.
-
 ## Main result
 
 Let τ(n) be the number of divisors of n (with τ(0) = 0). Consider single equations
@@ -18,26 +14,23 @@ applied only to τ-free terms (nesting depth one). The unknowns range over the n
 **Theorem.** Assume the Green–Tao corollary on linear equations in primes (below). Then:
 
 * **Undecidability.** No algorithm decides, for every such equation, whether it has a solution
-  (`FlatLang.single_depth_one_tau_undecidable_of_greenTao`).
+  (`TauDepthOne.single_depth_one_tau_undecidable_of_greenTao`).
 * **Computably enumerable sets.** For every computably enumerable set S ⊆ ℕ there is one such equation e with
   n ∈ S exactly when e has a solution in which the first unknown equals n
-  (`FlatLang.single_depth_one_tau_re_of_greenTao`).
+  (`TauDepthOne.single_depth_one_tau_re_of_greenTao`).
   * The converse holds with no hypothesis: every equation in + and τ, of any depth, defines a computably enumerable
-    set (`FlatLang.TauRE.tau_solvable_re`).
+    set (`TauDepthOne.tau_solvable_re`).
   * So, under the hypothesis, the sets defined by these equations are exactly the computably enumerable sets
-    (`FlatLang.TauRE.depth_one_tau_iff_re`).
+    (`TauDepthOne.depth_one_tau_iff_re`).
 * **One fixed equation.** There is one such equation whose solvability, with the first unknown set to n, is not a
-  computable function of n (`FlatLang.single_depth_one_tau_param_undecidable_of_greenTao`).
-
-The same holds with τ replaced by σ + φ, the sum-of-divisors function plus Euler's totient
-(`FlatLang.single_sigma_totient_undecidable_of_greenTao`, `FlatLang.single_sigma_totient_param_undecidable_of_greenTao`).
+  computable function of n (`TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao`).
 
 Everything is proved in Lean 4 with Mathlib, with no `sorry` and only the standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`). The one hypothesis is stated explicitly as a Lean proposition.
 
 ## The hypothesis
 
-`FlatLang.GreenTaoCor` is Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*, Ann. of Math. 171 (2010),
+`TauDepthOne.GreenTaoCor` is Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*, Ann. of Math. 171 (2010),
 1753–1850, in the special case of cones cut out by finitely many strict linear inequalities. Finite complexity appears
 in the form of their Lemma 1.6: the linear parts are pairwise linearly independent.
 
@@ -49,17 +42,46 @@ The corollary was proved in that paper assuming two conjectures, both since prov
 
 `GreenTaoCor` is not proved in Lean here. It has been checked against the published statement; the prime pattern the
 proof needs has 106 linear forms in 7 variables. Everything after the hypothesis is in Lean, including the derivation
-of that pattern (`FlatLang.OneEq.pattern_of_greenTao`).
+of that pattern (`TauDepthOne.pattern_of_greenTao`).
 
 ## How the proof works
 
 The τ-tests used are bounded below, so any finite list of them merges into one equation by weighting
-(`FlatLang.OneEq.wmerge_eq_iff`).
+(`TauDepthOne.wmerge_eq_iff`).
 * τ(n) = 3 holds exactly for squares of primes, and τ(n) = 4 for products of two distinct primes or cubes of primes.
-* An elementary *tie lemma* (`FlatLang.OneEq.tie_sound`, no hypothesis) turns these tests into a sound squaring
+* An elementary *tie lemma* (`TauDepthOne.tie_sound`, no hypothesis) turns these tests into a sound squaring
   formula.
 * The prime pattern supplies solutions, which gives completeness.
 * Multiplication follows, and undecidability then comes from the DPRM theorem (Hilbert's tenth problem).
+
+## Building
+
+Lean 4.34.1 with Mathlib (revision pinned in `lake-manifest.json`):
+
+```
+lake exe cache get
+lake build
+lake env lean CheckAxioms.lean
+```
+
+`CheckAxioms.lean` prints the axioms of the five main theorems; each is `[propext, Classical.choice, Quot.sound]`.
+The build has no warnings.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `TauDepthOne/DPRM/BoundedQuantifier.lean` | DPRM theorem, part 1: Davis's bounded universal quantifier theorem |
+| `TauDepthOne/DPRM/HilbertTenth.lean` | DPRM theorem, part 2: computably enumerable sets are Diophantine; Hilbert's tenth problem |
+| `TauDepthOne/Basic.lean` | Terms in `+` and `τ`, equations, depth, and their coding as data |
+| `TauDepthOne/FlatLanguages.lean` | Systems of atomic formulas; from a definition of multiplication to undecidability |
+| `TauDepthOne/Tie.lean` | The tie lemma and the squaring formula; the tests `τ = 3` and `τ = 4` |
+| `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the theorems in terms of the prime pattern |
+| `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems |
+| `TauDepthOne/Converse.lean` | Every equation in `+` and `τ` defines a computably enumerable set |
+
+The Lean code was extracted from a larger research development. Only the declarations that the five main theorems
+depend on are included.
 
 ## Relation to earlier work
 

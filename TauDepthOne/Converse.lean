@@ -9,16 +9,14 @@ import TauDepthOne.GreenTao
 
 For **every** equation `e` between terms built from variables, numerals, `+` and `τ` (nested
 freely), the set of `n` such that `e` has a solution in `ℕ` with variable `0` equal to `n` is
-computably enumerable (`FlatLang.TauRE.tau_solvable_re`, no hypothesis). With
-`FlatLang.single_depth_one_tau_re_of_greenTao` this shows that, given `FlatLang.GreenTaoCor`, the
-sets defined by one depth-one equation in `+` and `τ` are exactly the computably enumerable sets
-(`FlatLang.TauRE.depth_one_tau_iff_re`).
+computably enumerable (`TauDepthOne.tau_solvable_re`, no hypothesis). With
+`TauDepthOne.single_depth_one_tau_re_of_greenTao` this shows that, given
+`TauDepthOne.GreenTaoCor`, the sets defined by one depth-one equation in `+` and `τ` are exactly
+the computably enumerable sets (`TauDepthOne.depth_one_tau_iff_re`).
 -/
 
 
-open PSH10
-
-namespace FlatLang.TauRE
+namespace TauDepthOne
 
 /-! ## Primitive recursive divisor counting -/
 
@@ -50,10 +48,11 @@ theorem primrec_divTest : PrimrecRel fun (n i : ℕ) => 0 < i ∧ n % i = 0 :=
     (Primrec.eq.comp (Primrec.nat_mod.comp Primrec.fst Primrec.snd) (Primrec.const 0))
 
 theorem primrec_card_divisors : Primrec (fun n : ℕ => n.divisors.card) :=
-  ((primrec_sum_range (Primrec.ite primrec_divTest (Primrec.const 1) (Primrec.const 0)).to₂).comp Primrec.id
+  ((primrec_sum_range (Primrec.ite primrec_divTest (Primrec.const 1) (Primrec.const 0)).to₂).comp
+    Primrec.id
     Primrec.succ).of_eq fun n => (card_divisors_eq_sum n).symm
 
-/-! ## Terms -/
+/-! ## Terms are evaluated by a primitive recursive function -/
 
 /-- One more than the largest variable index occurring in a term (`0` if there is none). -/
 def bound : Tm ℕ → ℕ
@@ -143,4 +142,4 @@ theorem depth_one_tau_iff_re (hGT : GreenTaoCor) (p : ℕ → Prop) :
   · rintro ⟨e, -, -, h⟩
     exact (tau_solvable_re e).of_eq fun n => (h n).symm
 
-end FlatLang.TauRE
+end TauDepthOne
