@@ -1,339 +1,523 @@
 \documentclass[11pt]{amsart}
-\usepackage[margin=1.1in]{geometry}
-\usepackage{amssymb,amsmath,amsthm}
-\usepackage{hyperref}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amssymb,mathtools}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
 
-\newtheorem{theorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{mainA}{Theorem A}
+\newtheorem*{mainB}{Theorem B}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
 
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PSq}{\mathrm{PSq}}
+\newcommand{\Semi}{\mathrm{Semi}}
 \newcommand{\lean}[1]{{\ttfamily\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}
 
-\title[One equation in $+$ and $\tau$]{One equation in addition and the number-of-divisors function is undecidable, assuming a corollary of Green and Tao}
+\title{One equation in addition and the number-of-divisors function is undecidable}
 \author{David R. Jones}
+\email{davidrjones77@gmail.com}
 \date{December 2026}
+\subjclass[2020]{Primary 03B25, 11U05; Secondary 11A25, 11N13, 03D35, 68V20}
+\keywords{Hilbert's tenth problem, single equations, number-of-divisors function, linear equations in primes, undecidability, Lean}
 
 \begin{document}
 
 \begin{abstract}
-Let $\tau(n)$ be the number of divisors of $n$. We show that no algorithm decides whether a single equation
-$s = t$, where $s$ and $t$ are built from variables, numerals, addition and $\tau$, with $\tau$ applied only to
-$\tau$-free terms, has a solution in the natural numbers. Every computably enumerable set of natural numbers is
-defined by one such equation, and conversely. The proof assumes Corollary~1.9 of Green and Tao's \emph{Linear
-equations in primes}, which is unconditional by later work of Green, Tao and Ziegler. Everything else, including
-the derivation of the prime pattern we need from that corollary, is proved in Lean~4 with Mathlib; the corollary
-enters as one explicit hypothesis. The main new ingredient is an elementary \emph{tie lemma}: a number with exactly
-four divisors is tied to the squares of its two prime factors by three pairs of prime squares. This gives a squaring
-formula that uses only the tests $\tau(x) = 3$ and $\tau(x) = 4$, and such tests merge into one equation.
+Let $\tau(n)$ denote the number of positive divisors of $n$. We prove that there is no algorithm which decides
+whether a single equation $s=t$, where $s$ and $t$ are terms built from variables, natural-number constants,
+addition and $\tau$, with $\tau$ applied only to terms not containing $\tau$, has a solution in the natural numbers.
+Moreover, the sets of natural numbers defined by such equations, with one variable as a parameter, are exactly the
+computably enumerable sets. For finite systems of $(+,\tau)$-equations the corresponding results are due to Pasten;
+the point here is that one equation suffices, with $\tau$ not nested. We claim no novelty for any result in this
+article; any claim of novelty would need independent checking by peer review. Squares cannot be detected by a
+condition that merges into one equation of this kind, so we work with the squares of primes, $\tau(x)=3$, and the
+products of two primes, $\tau(x)=4$. The main ingredient is an elementary \emph{tie lemma}: a number with exactly four
+divisors is tied to the squares of its two prime factors by three pairs of squares. It yields a squaring formula
+whose soundness is elementary and whose completeness requires primes in a fixed linear pattern; we obtain that
+pattern from Corollary~1.9 of Green and Tao's \emph{Linear equations in primes}, which is unconditional by later work
+of Green, Tao and Ziegler. The proof, together with the DPRM theorem on which it rests, has been formalized in the
+Lean~4 proof assistant, with the Green--Tao corollary as an explicit hypothesis.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-By the theorem of Matiyasevich, Robinson, Davis and Putnam (DPRM) \cite{matiyasevich,dprm}, no algorithm decides whether a polynomial
-equation with integer coefficients has a solution in natural numbers. Replacing multiplication by an arithmetic
-function gives other natural decision problems. For the number-of-divisors function $\tau$ and for the sum of
-divisors $\sigma$, multiplication is existentially definable from addition and the function, so \emph{systems} of
-such equations are undecidable; this is due to Pasten \cite[Ch.~8, Cor.~197]{pasten}. Pasten's argument uses
-squares (detected by the parity of $\tau$ or $\sigma$) and primes, and needs no deep input on primes.
+By the work of Davis, Putnam, Robinson and Matiyasevich \cite{DPR61,Mat70,Davis73} there is no algorithm deciding
+whether a polynomial equation has a solution in natural numbers. Replacing multiplication by an arithmetic function
+gives other natural decision problems. For finite systems of equations in addition and the number-of-divisors
+function $\tau$, or the sum-of-divisors function $\sigma$, undecidability is due to Pasten
+\cite[Ch.~8, Cor.~197]{Pas14}, who proved that multiplication is positive-existentially definable from these
+functions; an independent proof over $\N$ is given in \cite{Jon26}. Both proofs use the primes, $\tau(n)=2$, and the
+squares, detected by the parity of $\tau(n)$, and neither needs deep information about primes.
 
-We consider a \emph{single} equation, and in it we allow the function to be applied only to terms that do not
-already contain it (nesting depth one). For $\sigma$ this class contains the odd perfect number equation
-$\sigma(2y+1) = 4y+2$. Depth and the number of equations both matter here: the parity of $\tau$ detects squares,
-but a condition of the form ``$\tau(x)$ is odd'' cannot be merged with other conditions into one depth-one equation
-by the method below (Section~\ref{sec:merge}).
+Hilbert asked about a single equation. For polynomials, a system $P_1=\dots=P_k=0$ is equivalent to
+$P_1^2+\dots+P_k^2=0$, but this step needs multiplication. For $\sigma$, a finite system can be combined into one
+equation in which $\sigma$ is nested twice \cite[Theorem~B]{Jon26}; whether the same is possible without nesting is
+open, and that class contains the odd perfect number equation $\sigma(2y+1)=4y+2$. This article settles the
+corresponding question for $\tau$.
 
-\subsection{Terms and the main result}
-Terms are built from variables $x_0, x_1, \dots$, numerals, $+$ and $\tau$, with $\tau(0) = 0$. The \emph{depth} of
-a term is the largest number of nested applications of $\tau$. An equation is a pair of terms $s = t$; it is of
-depth at most one if both sides are.
+Throughout, $\tau(n)$ is the number of divisors of $n$ for $n\ge1$ and $\tau(0)=0$. A \emph{$(+,\tau)$-term} is built
+from variables and natural-number constants by $+$ and $\tau$. Its \emph{depth} is the largest number of nested
+applications of $\tau$; a term has depth at most one if $\tau$ is applied only to $\tau$-free terms. A
+$(+,\tau)$-equation $s=t$ has depth at most one if $s$ and $t$ do.
 
-\begin{definition}[\lean{GreenTaoCor}]\label{def:gt}
-Let $\psi_i(n) = c_i + L_i \cdot n$ ($1 \le i \le t$, $t \ge 1$) be affine forms on $\Z^d$ whose linear parts $L_i$ are
-nonzero and pairwise linearly independent, and let $K = \{x \in \mathbb{R}^d : A_j \cdot x > 0 \text{ for all } j\}$
-for finitely many integer vectors $A_j$. Suppose that for every prime $p$ some $n \in \Z^d$ has $p \nmid \psi_i(n)$
-for all $i$, and that some $n \in K \cap \Z^d$ has $L_i \cdot n > 0$ for all $i$. Then infinitely many
-$n \in K \cap \Z^d$ have every $\psi_i(n)$ prime.
-\end{definition}
+\begin{mainA}
+There is no algorithm which decides whether a single $(+,\tau)$-equation of depth at most one has a solution in
+$\N$. Moreover, for every computably enumerable set $W\subseteq\N$ there is such an equation $e(x_0,\bar y)$ such that
+$a\in W$ if and only if $e(a,\bar y)$ has a solution in $\bar y$; in particular, there is one such equation whose
+solvability is not a computable function of the parameter $x_0$.
+\end{mainA}
 
-This is the case of polyhedral cones of Corollary~1.9 of Green and Tao \cite{gt}, with finite complexity in the
-form of their Lemma~1.6. Green and Tao proved it assuming the inverse conjecture $\mathrm{GI}(s)$ and the
-Möbius--nilsequences conjecture $\mathrm{MN}(s)$; these were proved by Green, Tao and Ziegler \cite{gtz} and by Green
-and Tao \cite{gt-mobius}. The Lean development states it as a proposition and assumes it.
+\begin{mainB}
+For every $(+,\tau)$-equation $e(x_0,\bar y)$, of any depth, the set of $a$ such that $e(a,\bar y)$ has a solution is
+computably enumerable. Hence the sets defined by single $(+,\tau)$-equations of depth at most one, with one variable as
+a parameter, are exactly the computably enumerable sets.
+\end{mainB}
 
-\begin{theorem}\label{thm:main}
-Assume Definition~\ref{def:gt} holds.
-\begin{enumerate}
-\item No computable predicate agrees with solvability in $\N$ on the equations in $+$ and $\tau$ of depth at most one
-  (\lean{single\_depth\_one\_tau\_undecidable\_of\_greenTao}).
-\item For every computably enumerable set $S \subseteq \N$ there is such an equation $e$ with $n \in S$ exactly when
-  $e$ has a solution with $x_0 = n$ (\lean{single\_depth\_one\_tau\_re\_of\_greenTao}).
-\item There is one such equation whose solvability with $x_0 = n$ is not a computable function of $n$
-  (\lean{single\_depth\_one\_tau\_param\_undecidable\_of\_greenTao}).
-\end{enumerate}
+Theorem~B is routine; Theorem~A is the content of the article. Its proof uses one deep input, a qualitative
+consequence of the Green--Tao theorem on linear equations in primes (Theorem~\ref{thm:gt}). Green and Tao \cite{GT10}
+proved it assuming two conjectures, the inverse conjecture for the Gowers norms and the M\"obius--nilsequences
+conjecture; these were later proved by Green, Tao and Ziegler \cite{GTZ12} and by Green and Tao \cite{GT12}.
+
+\paragraph{Novelty.} We claim no novelty for any result in this article, and any claim that a result or proof here is
+new would need independent checking by peer review. For systems, Theorem~A is due to Pasten \cite{Pas14}. We know of
+no earlier treatment of single $(+,\tau)$-equations of depth one, but our search of the literature was targeted and
+not exhaustive.
+
+\subsection*{Method}
+Finitely many conditions $l=r$ with $r\le l+4$ under every assignment are equivalent to one weighted equation
+(Lemma~\ref{lem:merge}). The tests $\tau(x)=3$, $\tau(x)=4$ and a test for powers of two, $\tau(2n)=\tau(n)+1$, are of
+this kind, and linear equations reduce to powers of two. The parity test for squares is not: ``$\tau(x)$ is odd'' has
+an unbounded slack. So it suffices to define multiplication from linear equations and the two tests $\tau(x)=3$
+(squares of primes) and $\tau(x)=4$ (products of two distinct primes, or cubes of primes). The \emph{tie lemma}
+(Lemma~\ref{lem:tie}) shows that if $R+c^2Y\pm 2cN$ are squares for three values of $c$, and $N$ has four divisors,
+then $N=r\beta$, $R=r^2$ and $Y=\beta^2$ for primes $r,\beta$, under size conditions. Representing $h$ by $h\beta$,
+five ties and the identity
+\[u^2+4v^2+(u+v+3h)^2-(u-v+h)^2-(u+2v+2h)^2=4h^2\]
+compute $4h^2$ linearly, and three such blocks define squaring. The intended witnesses are primes $\beta$, $r$ and
+$c\beta\pm r$ for each of fifteen numbers $r$ in a linear configuration; Corollary~1.9 of \cite{GT10} supplies them.
+
+\subsection*{Formalization}
+Theorems A and B, and the DPRM theorem in the form used here, have been formalized in Lean~4 \cite{Lean4} with the
+Mathlib library \cite{Mathlib20}; the Green--Tao corollary is an explicit hypothesis of the formal statements. See
+Section~\ref{sec:lean}.
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} fixes notation and states the two external inputs. Section~\ref{sec:merge} reduces
+Theorem~A to an existential definition of multiplication from linear equations and the tests $\tau=3$ and $\tau=4$.
+Sections~\ref{sec:tie} and~\ref{sec:square} prove the tie lemma and build a squaring formula, and
+Section~\ref{sec:gt} proves its completeness. Section~\ref{sec:proofs} proves Theorems A and B.
+Section~\ref{sec:lean} describes the formalization and Section~\ref{sec:open} lists open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We write $\N=\{0,1,2,\dots\}$. A relation $R\subseteq\N^k$ is \emph{existentially definable} from a list of
+predicates if there is a formula $\exists\bar y\,\varphi(\bar x,\bar y)$, with $\varphi$ a conjunction of linear
+equations $x+y=z$, $x=c$ and instances of the predicates, which defines $R$. Inequalities $u\le v$ may be used, since
+they are equivalent to $\exists k\,(u+k=v)$.
+
+\begin{theorem}[DPRM \cite{DPR61,Mat70,Davis73}]\label{thm:dprm}
+Every computably enumerable set $W\subseteq\N$ is Diophantine. Consequently, if the graph of multiplication is
+existentially definable from a list of predicates, then every computably enumerable set is existentially definable
+from them, and solvability of finite systems of linear equations and instances of the predicates is undecidable.
 \end{theorem}
 
-Conversely, every equation in $+$ and $\tau$, of any depth, defines a computably enumerable set
-(\lean{tau\_solvable\_re}, no hypothesis). So under the hypothesis the sets defined by one depth-one
-equation are exactly the computably enumerable sets (\lean{depth\_one\_tau\_iff\_re}).
+The second part follows by writing a polynomial equation with nonnegative coefficients and introducing a new variable
+for every partial sum and product.
 
-\subsection{Outline}
-Section~\ref{sec:merge} shows that finitely many conditions that are bounded below merge into one depth-one equation;
-the tests $\tau(x) = 3$, $\tau(x) = 4$ and a test for powers of two are of this kind. So it suffices to define
-multiplication by a finite system of linear equations and these two tests. Section~\ref{sec:tie} proves the tie
-lemma, Section~\ref{sec:square} builds a squaring formula from it, and Section~\ref{sec:gt} proves that the formula
-is complete, using Definition~\ref{def:gt}. Section~\ref{sec:end} assembles the theorem and proves the converse.
+\begin{theorem}[Green--Tao {\cite[Corollary~1.9]{GT10}}; \cite{GT12,GTZ12}]\label{thm:gt}
+Let $\psi_i(n)=c_i+L_i\cdot n$ $(1\le i\le t)$ be affine-linear forms on $\Z^d$ with integer coefficients, whose linear
+parts $L_i$ are nonzero and pairwise linearly independent. Let $K\subseteq\R^d$ be an open convex cone. Suppose that
+for every prime $p$ there is $n\in\Z^d$ with $p\nmid\psi_i(n)$ for all $i$, and that there is $n\in K\cap\Z^d$ with
+$L_i\cdot n>0$ for all $i$. Then there are infinitely many $n\in K\cap\Z^d$ such that every $\psi_i(n)$ is prime.
+\end{theorem}
 
-\subsection{Formalization}
-All statements are proved in Lean~4 with Mathlib \cite{mathlib}, with no \lean{sorry} and only the standard axioms
-(\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}). The DPRM theorem is included in the development
-(\lean{DPRM.re\_dioph}, \lean{DPRM.hilbert\_tenth}), built on Mathlib's theory of Diophantine sets. We give Lean
-names for the main steps; they are in the namespace \lean{TauDepthOne} unless they begin with \lean{DPRM}. The code is at \url{https://github.com/davidrjones77/tau-depth-one-undecidable}.
+In \cite{GT10} the hypothesis on the linear parts is finite complexity, which by \cite[Lemma~1.6]{GT10} is equivalent
+to pairwise linear independence. We use the theorem only for cones $\{x:A_j\cdot x>0\text{ for all }j\}$ cut out by
+finitely many integer vectors $A_j$.
 
-\section{Merging bounded-below conditions}\label{sec:merge}
+We write $\PSq$ for the set of squares of primes and $\Semi$ for the set of numbers with exactly four divisors.
 
-A \emph{condition} is a pair of terms $(l, r)$, meant as $l = r$. It is \emph{bounded below} if $r \le l + 4$ under
-every assignment of the variables.
-
-\begin{lemma}[\lean{wmerge\_eq\_iff}]\label{lem:merge}
-Finitely many bounded-below conditions $(l_1, r_1), \dots, (l_k, r_k)$ hold together exactly when one equation
-$\sum_i W_i l_i = \sum_i W_i r_i$ holds, for explicit positive integers $W_i$.
+\begin{lemma}\label{lem:levels}
+$\tau(x)=2$ if and only if $x$ is prime; $\tau(x)=3$ if and only if $x\in\PSq$; and $\tau(x)=4$ if and only if $x=pq$
+for distinct primes $p,q$ or $x=p^3$ for a prime $p$.
 \end{lemma}
 
 \begin{proof}
-Merge from the last condition backwards. Suppose the conditions after the first are merged into $L = R$ with total
-weight $T$, where $R \le L + 4T$ always and $L = R$ exactly when they all hold. Put $W = 20T + 1$ and merge
-$(l, r)$ into $W l + 5L = W r + 5R$, of total weight $25T + 1$. If $l < r$, then $5(L - R) = W(r - l)$ with
-$1 \le r - l \le 4$; since $W \equiv 1 \pmod 5$, this is impossible. If $l > r$, then $W(l - r) \ge 20T + 1 > 5(R - L)$.
-So $l = r$, and then $L = R$.
+If $x=p_1^{k_1}\cdots p_s^{k_s}$ then $\tau(x)=(k_1+1)\cdots(k_s+1)$; and $\tau(0)=0$, $\tau(1)=1$.
 \end{proof}
 
-The weighted equation has the same depth as the conditions. For a function $f$ we use three kinds of condition.
+\section{From systems to one equation of depth one}\label{sec:merge}
 
-\emph{Levels.} $\tau(x) = 3$ holds exactly when $x$ is the square of a prime, and $\tau(x) = 4$ exactly when $x$ is a
-product of two distinct primes or the cube of a prime (\lean{card\_divisors\_eq\_three\_iff},
-\lean{semiT\_of\_card\_four}). As conditions $(\tau(x), 3)$ and $(\tau(x), 4)$ they are bounded below.
+A \emph{condition} is a pair of $(+,\tau)$-terms $(l,r)$, read as the equation $l=r$. It is \emph{bounded below} if
+$r\le l+4$ under every assignment of the variables.
 
-\emph{Powers of two.} For $n \ge 1$, $\tau(2n) \ge \tau(n) + 1$, with equality exactly when $n$ is a power of two
-(\lean{tau\_two\_mul\_ge}, \lean{tau\_two\_mul\_eq\_iff}): if $n = 2^k m$ with $m$ odd, then
-$\tau(2n) - \tau(n) = \tau(m)$.
+\begin{lemma}\label{lem:merge}
+For bounded-below conditions $(l_1,r_1),\dots,(l_k,r_k)$ there are positive integers $W_1,\dots,W_k$, depending only
+on $k$, such that under every assignment
+\[l_i=r_i\ \text{for all }i\quad\Longleftrightarrow\quad\sum_{i=1}^k W_il_i=\sum_{i=1}^k W_ir_i .\]
+\end{lemma}
 
-\emph{Linear equations.} $A = B$ holds exactly when for some $C$ the numbers $A + C + 1$, $B + C + 1$ and their sum
-are powers of two, since two powers of two add up to a power of two only when they are equal
-(\lean{two\_pow\_add\_two\_pow}); for completeness take $C = 2^{A+1} - A - 1$.
+\begin{proof}
+We merge from the last condition backwards. Suppose $(l_2,r_2),\dots,(l_k,r_k)$ have been merged into $L=R$, with a
+total weight $T$ such that $R\le L+4T$ under every assignment and $L=R$ exactly when these conditions hold. Put
+$W=20T+1$ and merge $(l_1,r_1)$ into $Wl_1+5L=Wr_1+5R$, with total weight $25T+1$; the invariant is preserved. If
+$l_1<r_1$, then $5(L-R)=W(r_1-l_1)$ with $1\le r_1-l_1\le4$, which is impossible since $W\equiv1\pmod5$. If
+$l_1>r_1$, then $W(l_1-r_1)\ge 20T+1>5(R-L)$. Hence $l_1=r_1$, and then $L=R$.
+\end{proof}
 
-All these conditions are bounded below and of depth at most one, and the power-of-two tests are applied to numbers
-at least $1$. So every finite system of linear equations $x + y = z$, $x = c$ and tests $\tau(x) = 3$, $\tau(x) = 4$
-becomes one equation of depth at most one with the same solvability, by a primitive recursive map
-(\lean{mergeEq\_iff}, \lean{depth\_mergeEq}, \lean{primrec\_mergeEq}). The same holds with the first variable kept as
-a parameter (\lean{mergeEq\_iff\_param}).
+The merged equation has the same depth as the conditions. We use three kinds of bounded-below condition of depth at
+most one.
 
-By the DPRM theorem it therefore suffices to show that multiplication is existentially definable by such systems
-(\lean{undecidable\_of\_mulDef}, \lean{exists\_param\_re}). By $2xy = (x+y)^2 - x^2 - y^2$ it
-is enough to define squaring (\lean{mulDef\_of\_sqDef}).
+\begin{lemma}\label{lem:pow2}
+For every $n\ge1$, $\tau(2n)\ge\tau(n)+1$, with equality if and only if $n$ is a power of $2$.
+\end{lemma}
 
-\begin{remark}
-The test ``$x$ is a square'', $\tau(x) = 2m + 1$, has an unbounded slack $m$ and is not bounded below. This is why the
-construction uses prime squares and semiprimes, and why it needs primes in a linear pattern.
+\begin{proof}
+Write $n=2^km$ with $m$ odd. Then $\tau(2n)-\tau(n)=(k+2)\tau(m)-(k+1)\tau(m)=\tau(m)$, and $\tau(m)\ge1$, with
+equality exactly when $m=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:eqgadget}
+For $a,b\in\N$, $a=b$ if and only if there is $c\in\N$ such that $a+c+1$, $b+c+1$ and $(a+c+1)+(b+c+1)$ are powers
+of $2$.
+\end{lemma}
+
+\begin{proof}
+Two powers of $2$ add up to a power of $2$ only when they are equal. Conversely, if $a=b$ take $c=2^{a+1}-a-1$.
+\end{proof}
+
+\begin{proposition}\label{prop:single}
+There is a computable map which sends every finite system $S$ of formulas $x+y=z$, $x=c$, $\tau(x)=3$ and
+$\tau(x)=4$ to a single $(+,\tau)$-equation $e_S$ of depth at most one, such that an assignment satisfies $S$ if and
+only if it extends to a solution of $e_S$.
+\end{proposition}
+
+\begin{proof}
+Give each linear formula $A=B$ of $S$ a new variable $c$, and replace it by the three conditions
+$\bigl(\tau(2N),\tau(N)+1\bigr)$ for $N=A+c+1$, $N=B+c+1$ and $N=(A+c+1)+(B+c+1)$; replace each test by
+$(\tau(x),3)$ or $(\tau(x),4)$. Since each $N$ is at least $1$, all these conditions are bounded below, and by
+Lemmas~\ref{lem:pow2} and~\ref{lem:eqgadget} they hold, for some values of the new variables, exactly when $S$ holds.
+Merge them by Lemma~\ref{lem:merge}.
+\end{proof}
+
+By Theorem~\ref{thm:dprm} and Proposition~\ref{prop:single}, Theorem~A follows once multiplication is existentially
+definable from linear equations and the two tests. Since $2xy=(x+y)^2-x^2-y^2$, it is enough to define squaring.
+
+\begin{remark}\label{rem:parity}
+The parity test for squares, $\tau(x)=2m+1$, is not bounded below, since $m$ is unbounded, and Lemma~\ref{lem:merge}
+does not apply to it. This is why the construction uses the levels $\tau=3$ and $\tau=4$, and why its completeness
+needs primes in a linear pattern.
 \end{remark}
 
 \section{The tie lemma}\label{sec:tie}
 
-Write $\mathrm{Semi}$ for the set of numbers with exactly four divisors. Fix integers $0 < c_1 < c_2 < c_3$ and
-$K_1, K_2 \ge 1$, and put $K = K_1 + c_3^2 K_2$.
+Fix integers $0<c_1<c_2<c_3$ and $K_1,K_2\ge1$, and put $K=K_1+c_3^2K_2$ and $M=\max(K^3,4Kc_3^4)$.
 
-\begin{lemma}[Tie lemma; \lean{tie\_lemma}, \lean{tie\_sound}]\label{lem:tie}
-Let $N \in \mathrm{Semi}$ and $R, Y \in \N$ with $R \le K_1 N$ and $Y \le K_2 N$. Suppose that for $i = 1, 2, 3$ the
-numbers $U_i = R + c_i^2 Y + 2 c_i N$ and $V_i = R + c_i^2 Y - 2 c_i N$ are squares of primes. If
-$N > \max(K^3, 4 K c_3^4)$, then $N = \gamma\delta$ for distinct primes $\gamma, \delta$ and
-$\{R, Y\} = \{\gamma^2, \delta^2\}$.
+\begin{lemma}[tie lemma]\label{lem:tie}
+Let $N\in\Semi$ and $R,Y\in\N$ with $R\le K_1N$, $Y\le K_2N$ and $N>M$. Suppose that for $i=1,2,3$ the numbers
+\[U_i=R+c_i^2Y+2c_iN,\qquad V_i=R+c_i^2Y-2c_iN\]
+are squares. Then $N=\gamma\delta$ for distinct primes $\gamma,\delta$, and $\{R,Y\}=\{\gamma^2,\delta^2\}$.
 \end{lemma}
 
 \begin{proof}
-Since $U_i - V_i = 4 c_i N > 0$, the roots $u_i > v_i$ are odd primes. Put $m = (u_i - v_i)/2$ and
-$m' = (u_i + v_i)/2$. Then $m m' = c_i N$ and $m^2 + m'^2 = R + c_i^2 Y =: T_i \le KN$
-(\lean{pair\_of\_squares}).
-
-If $N = p^3$, one of $m, m'$ is divisible by $p^2$, so $T_i \ge p^4 > K p^3$ because $p > K$; this is excluded. So
-$N = \gamma\delta$ with $\gamma < \delta$. The prime $\delta$ divides $m$ or $m'$, so $\delta^2 \le T_i \le K\gamma\delta$,
-hence $\delta \le K\gamma$ and $\gamma^2 \ge N/K > 4c_3^4$. In particular $\gamma, \delta > c_3$, so neither divides
-$c_i$. If one of $m, m'$ were divisible by $\gamma\delta$, then $T_i \ge N^2 > KN$. So one of $m, m'$ is $e_i\gamma$ and
-the other $e_i'\delta$ with $e_i e_i' = c_i$, and $T_i = a_i \gamma^2 + b_i \delta^2$ with $a_i = e_i^2$,
-$b_i = e_i'^2$.
-
-With $\lambda = (c_3^2 - c_2^2,\ c_1^2 - c_3^2,\ c_2^2 - c_1^2)$ we have $\sum \lambda_i = \sum \lambda_i c_i^2 = 0$,
-so $(\sum \lambda_i a_i)\gamma^2 + (\sum \lambda_i b_i)\delta^2 = 0$. If the coefficients are not both zero they are
-both nonzero, and $\gamma^2$ divides $|\sum \lambda_i b_i| \le 3c_3^4$, which is impossible. So both vanish:
-$a_i = \alpha + \alpha' c_i^2$ and $b_i = \beta_0 + \beta_1 c_i^2$ for rational constants, and
-$(\alpha + \alpha' t)(\beta_0 + \beta_1 t) = t$ at the three values $t = c_i^2$, hence identically. Then
-$\alpha\beta_0 = 0$, $\alpha'\beta_1 = 0$ and $\alpha\beta_1 + \alpha'\beta_0 = 1$. So either $b_i = e^2$ is constant
-and $a_i = c_i^2/e^2$, which gives $R = e^2\delta^2$ and $Y = \gamma^2/e^2$, or the same with $\gamma$ and $\delta$
-exchanged. Since $Y$ is an integer and $e \mid c_i < \gamma$, $e = 1$.
+Write $U_i=u_i^2$ and $V_i=v_i^2$. Since $U_i-V_i=4c_iN>0$, the integers $u_i>v_i$ have the same parity, and
+$m=(u_i-v_i)/2$, $m'=(u_i+v_i)/2$ are positive integers with
+\[mm'=c_iN,\qquad m^2+m'^2=R+c_i^2Y=:T_i\le KN.\]
+If $N=p^3$, then $p>K>c_3$, so one of $m,m'$ is divisible by $p^2$ and $T_i\ge p^4>Kp^3$; this is excluded. So
+$N=\gamma\delta$ with primes $\gamma<\delta$. The prime $\delta$ divides $m$ or $m'$, so $\delta^2\le T_i\le K\gamma\delta$; hence
+$\delta\le K\gamma$ and $\gamma^2\ge N/K>4c_3^4$. In particular $\gamma,\delta>c_3$, so neither divides $c_i$. If $\gamma\delta$
+divided $m$ or $m'$, then $T_i\ge N^2>KN$. So one of $m,m'$ is $e_i\gamma$ and the other is $e_i'\delta$ with
+$e_ie_i'=c_i$, and
+\[T_i=a_i\gamma^2+b_i\delta^2,\qquad a_i=e_i^2,\quad b_i=e_i'^2.\]
+Put $\lambda=(c_3^2-c_2^2,\,c_1^2-c_3^2,\,c_2^2-c_1^2)$. Then $\sum\lambda_i=\sum\lambda_ic_i^2=0$, so
+$(\sum\lambda_ia_i)\gamma^2+(\sum\lambda_ib_i)\delta^2=0$. If the two coefficients were not both zero, both would be
+nonzero, and $\gamma^2$ would divide $|\sum\lambda_ib_i|\le3c_3^4$, which is impossible. So both vanish, and
+$a_i=\alpha+\alpha'c_i^2$, $b_i=\beta_0+\beta_1c_i^2$ for rational constants. Then
+$(\alpha+\alpha't)(\beta_0+\beta_1t)=t$ at the three values $t=c_i^2$, hence identically, so $\alpha\beta_0=0$,
+$\alpha'\beta_1=0$ and $\alpha\beta_1+\alpha'\beta_0=1$. Either $b_i=e^2$ is constant and $a_i=c_i^2/e^2$, which gives
+$R=e^2\delta^2$ and $Y=\gamma^2/e^2$, or the same holds with $\gamma$ and $\delta$ exchanged. Since $Y$ is an integer and
+$e\mid c_i<\gamma$, we get $e=1$.
 \end{proof}
 
-Only the fact that $U_i$ and $V_i$ are squares was used; that they are squares of primes is what the test
-$\tau = 3$ provides. In particular, if several triples $(N_j, R_j)$ satisfy the hypotheses with the same $Y$, then
-$Y = \beta^2$ for one prime $\beta$, and $N_j = r_j\beta$, $R_j = r_j^2$ with primes $r_j \ne \beta$. Conversely, if
-$r, \beta$ are primes and the six numbers $c_i\beta \pm r$ are prime, then $(r\beta, r^2, \beta^2)$ satisfies the
-hypotheses (\lean{pair\_complete}). No number is ever tied to its own square.
+\begin{corollary}\label{cor:tie}
+If several triples $(N_j,R_j,Y)$ with a common $Y$ satisfy the hypotheses of Lemma~\ref{lem:tie}, then $Y=\beta^2$ for
+a prime $\beta$, and $N_j=r_j\beta$, $R_j=r_j^2$ for primes $r_j\ne\beta$. Conversely, if $r,\beta$ are distinct primes
+and $c_i\beta-r$, $c_i\beta+r$ are primes for $i=1,2,3$, then for the triple $(r\beta,r^2,\beta^2)$ we have
+$U_i=(c_i\beta+r)^2$ and $V_i=(c_i\beta-r)^2$.
+\end{corollary}
+
+So the tie lemma certifies a square $r^2$ by a product $r\beta$, using only the tests $\tau=3$ and $\tau=4$; no number
+is tied to its own square.
 
 \section{A squaring formula}\label{sec:square}
 
-A number $h$ is represented by $\hat H = h\beta$, where $\beta$ is the unknown prime of Lemma~\ref{lem:tie};
-squares are computed at level $0$.
+A number $h$ is represented by $\hat H=h\beta$, where $\beta$ is the unknown prime of Corollary~\ref{cor:tie}, and
+squares are computed at level zero. A \emph{tie} is a triple $(N,R,Y)$ with $N\in\Semi$, $R\le K_1N$, $Y\le K_2N$ and
+$U_i,V_i\in\PSq$ for $i=1,2,3$, as in Lemma~\ref{lem:tie}; by Lemma~\ref{lem:levels} it is existentially definable
+from linear equations and the two tests.
 
-\begin{lemma}[Blocks; \lean{block\_sound}]\label{lem:block}
-Suppose five triples $(N_j, R_j, Y)$, $1 \le j \le 5$, with a common $Y$ satisfy the hypotheses of
-Lemma~\ref{lem:tie}, and
-\[
-N_3 = N_1 + N_2 + 3\hat H, \quad N_4 + N_2 = N_1 + \hat H, \quad N_5 = N_1 + 2N_2 + 2\hat H, \quad
-S = R_1 + 4R_2 + R_3 - R_4 - R_5.
-\]
-Then $Y = \beta^2$ for a prime $\beta$, $\hat H = h\beta$ for an integer $h$, and $S = 4h^2$.
+\begin{lemma}\label{lem:block}
+Let $Y>K_2M$, and let $(N_j,R_j,Y)$, $1\le j\le5$, be ties with
+\[N_3=N_1+N_2+3\hat H,\qquad N_4+N_2=N_1+\hat H,\qquad N_5=N_1+2N_2+2\hat H .\]
+Then $Y=\beta^2$ for a prime $\beta$, $\hat H=h\beta$ for an integer $h$, and $R_1+4R_2+R_3-R_4-R_5=4h^2$.
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:tie}, $N_j = r_j\beta$ and $R_j = r_j^2$. The linear equations give $\hat H = h\beta$ with
-$h = r_4 + r_2 - r_1$, and $r_3 = r_1 + r_2 + 3h$, $r_4 = r_1 - r_2 + h$, $r_5 = r_1 + 2r_2 + 2h$. With $u = r_1$,
-$v = r_2$ the five-square identity
-\[
-u^2 + 4v^2 + (u + v + 3h)^2 - (u - v + h)^2 - (u + 2v + 2h)^2 = 4h^2
-\]
-gives $S = 4h^2$.
+Since $Y\le K_2N_j$, every $N_j$ exceeds $M$. By Corollary~\ref{cor:tie}, $N_j=r_j\beta$ and $R_j=r_j^2$. The linear
+equations give $\hat H=h\beta$ with $h=r_4+r_2-r_1$, and $r_3=r_1+r_2+3h$, $r_4=r_1-r_2+h$, $r_5=r_1+2r_2+2h$. With
+$u=r_1$ and $v=r_2$, the identity displayed in the introduction gives the claim.
 \end{proof}
 
-\begin{proposition}[\lean{sqForm\_sound}]\label{prop:square}
-Let $Y > K_2\max(K^3, 4Kc_3^4)$, and suppose there are blocks, all with this $Y$, for $\hat H = I$ with output $4$,
-for $\hat H = 6X + I$ with output $S$, and for $\hat H = 6X + 7I$ with output $S'$, and that
-\[
-288x + S + 192 = S', \qquad 864 s + S' = 7S + 168.
-\]
-Then $s = x^2$.
-\end{proposition}
+We call five ties as in Lemma~\ref{lem:block} a \emph{block} for $\hat H$ with \emph{output}
+$R_1+4R_2+R_3-R_4-R_5$.
+
+\begin{theorem}\label{thm:sq}
+Let $\Phi(x,s)$ be the formula: there are $Y>K_2M$, $I$, $X$, $S$ and $S'$ such that there are blocks, all with this
+$Y$, for $I$ with output $4$, for $6X+I$ with output $S$ and for $6X+7I$ with output $S'$, and
+\[288x+S+192=S',\qquad 864s+S'=7S+168.\]
+Then $\Phi(x,s)$ implies $s=x^2$.
+\end{theorem}
 
 \begin{proof}
-By Lemma~\ref{lem:block}, $Y = \beta^2$ and $I = \beta$ (since $4h^2 = 4$). Then $6X + \beta$ is a multiple of $\beta$,
-and $\beta > 3$, so $X = x'\beta$, $S = 4(6x'+1)^2$ and $S' = 4(6x'+7)^2$. The first equation gives $x = x'$, and then
-$7S - S' + 168 = 864x^2$.
+By Lemma~\ref{lem:block}, $Y=\beta^2$ for a prime $\beta$, and the first block has $4h^2=4$, so $I=\beta$. The second
+block shows that $6X+\beta$ is a multiple of $\beta$; since $\beta^2=Y>K_2M>36$, we have $\beta>3$, so $\beta\nmid6$ and
+$X=x'\beta$. Then $S=4(6x'+1)^2$ and $S'=4(6x'+7)^2$, so $S'-S=288x'+192$ and $x=x'$. Finally $7S-S'+168=864x^2$.
 \end{proof}
 
-The bound on $Y$ is a linear condition, and every condition here is a linear equation or a test
-$\tau(\cdot) \in \{3, 4\}$. Completeness needs primes in a pattern.
+For completeness we need primes in a pattern.
 
-\begin{definition}[\lean{TiePrimes}, \lean{BlockPrimes}, \lean{Pattern}]
-For $h$ and a prime $\beta$, a \emph{block of primes} is a pair $u, v$ such that for each of the five numbers
-\[
-r \in \{u,\ v,\ u + v + 3h,\ u - v + h,\ u + 2v + 2h\}
-\]
-the numbers $r$ and $c_i\beta \pm r$ ($i = 1, 2, 3$) are prime, with $r \ne \beta$, $r \le K_1\beta$ and
-$\beta \le K_2 r$. The \emph{prime pattern} holds if for every $x$ there is a prime $\beta$ with
-$\beta^2 > K_2\max(K^3, 4Kc_3^4)$ and blocks of primes for $h = 1$, $6x + 1$ and $6x + 7$.
+\begin{definition}\label{def:pattern}
+Let $\beta$ be a prime and $h\in\N$. Primes $u,v$ form a \emph{block of primes} for $(\beta,h)$ if each of the five
+numbers
+\[r\in\{u,\ v,\ u+v+3h,\ u-v+h,\ u+2v+2h\}\]
+is a prime different from $\beta$ with $r\le K_1\beta$ and $\beta\le K_2r$, and for each such $r$ the numbers
+$c_i\beta+r$ and $c_i\beta-r$ $(i=1,2,3)$ are primes. The \emph{prime pattern} holds if for every $x\in\N$ there is a
+prime $\beta$ with $\beta^2>K_2M$ and blocks of primes for $(\beta,1)$, $(\beta,6x+1)$ and $(\beta,6x+7)$.
 \end{definition}
 
-Given the pattern, the intended values satisfy every condition (\lean{block\_complete}, \lean{sqForm\_complete}),
-so squaring is existentially definable (\lean{sqForm\_iff}, \lean{sqDef\_of\_pattern}) and so is multiplication
-(\lean{mulDef\_of\_pattern}).
-
-\section{The prime pattern from Green and Tao}\label{sec:gt}
-
-\begin{proposition}[\lean{pattern\_of\_greenTao}, \lean{pattern\_P}]\label{prop:pattern}
-Assume Definition~\ref{def:gt}. Let $P = 2\cdot3\cdot5\cdot7\cdot11\cdot13\cdot17\cdot19\cdot23$. Then the prime
-pattern holds for $(c_1, c_2, c_3) = (P, 2P, 3P)$, $K_1 = 10$ and $K_2 = 1$.
+\begin{proposition}\label{prop:sqcomplete}
+If the prime pattern holds, then $\Phi(x,x^2)$ holds for every $x$, so $\Phi$ defines the graph of squaring.
 \end{proposition}
 
 \begin{proof}
-Fix $x$ and put $h_1 = 1$, $h_2 = 6x+1$, $h_3 = 6x+7$; each $h_b \equiv 1 \pmod 6$. The variables are $\beta$ and
-$u_b, v_b$ for $b = 1, 2, 3$. The forms are $\beta$ and, for each block $b$ and each of its five numbers $r$, the
-forms $r$ and $c_i\beta \pm r$: $1 + 3\cdot5\cdot7 = 106$ affine forms in $7$ variables. Their linear parts are
-pairwise linearly independent (\lean{formL\_ind}). The cone is $\beta > 0$, $\beta < v_b < 2\beta$,
-$4\beta < u_b < 5\beta$.
-
-\emph{Local conditions} (\lean{system\_local}). Take $\beta \equiv 1$. For $\ell = 2, 3$ take $u \equiv v \equiv 1$; this uses
-$h \equiv 1 \pmod 6$. For $5 \le \ell \le 23$ we have $c_i \equiv 0$, so every form is $\equiv \pm r$; take
-$v \equiv 1$ and $u$ outside four residues. For $\ell \ge 29$, in each block choose $v$ outside $7$ residues and then
-$u$ outside $28$.
-
-\emph{Positivity.} At the point $\beta = 2$, $u_b = 9$, $v_b = 3$ of the cone every linear part is positive (\lean{system\_infty}).
-
-So Definition~\ref{def:gt} gives infinitely many points of the cone at which all $106$ forms are prime, and so points
-with $\beta$ arbitrarily large. Take $\beta \ge 2\max_b h_b$ with $\beta^2$ above the bound. In the cone every $r$
-satisfies $\beta < r \le 10\beta$, so $r \ne \beta$, $r \le K_1\beta$ and $\beta \le K_2 r$, and $r < c_i\beta$.
+Put $Y=\beta^2$, $I=\beta$ and $X=x\beta$. For a block of primes for $(\beta,h)$, take $N_j=r_j\beta$ and $R_j=r_j^2$
+for the five numbers $r_j$ in the order listed. These are ties by Corollary~\ref{cor:tie} and Lemma~\ref{lem:levels},
+the linear equations of Lemma~\ref{lem:block} hold for $\hat H=h\beta$, and the output is $4h^2$. With $h=1$, $6x+1$ and
+$6x+7$ this gives the outputs $4$, $S=4(6x+1)^2$ and $S'=4(6x+7)^2$, which satisfy the two equations of
+Theorem~\ref{thm:sq} with $s=x^2$.
 \end{proof}
 
-\section{The main theorem and the converse}\label{sec:end}
+\section{The prime pattern}\label{sec:gt}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-By Proposition~\ref{prop:pattern} the prime pattern holds, so multiplication is existentially definable from linear
-equations and the tests $\tau(x) = 3$, $\tau(x) = 4$ (Section~\ref{sec:square}). By the DPRM theorem every computably
-enumerable set is defined by one such system with a parameter, and solvability of these systems is undecidable
-(\lean{tau34\_undecidable}). Section~\ref{sec:merge} turns each system into one equation of depth at most one, by a
-computable map (\lean{single\_depth\_one\_tau\_undecidable}, \lean{single\_depth\_one\_tau\_re},
-\lean{single\_depth\_one\_tau\_param\_undecidable}).
-\end{proof}
-
-\begin{proposition}[\lean{tau\_solvable\_re}]
-For every equation $e$ in $+$ and $\tau$, of any depth, the set of $n$ such that $e$ has a solution in $\N$ with
-$x_0 = n$ is computably enumerable.
+\begin{proposition}\label{prop:pattern}
+Let $P=2\cdot3\cdot5\cdot7\cdot11\cdot13\cdot17\cdot19\cdot23$. The prime pattern holds for $(c_1,c_2,c_3)=(P,2P,3P)$,
+$K_1=10$ and $K_2=1$.
 \end{proposition}
 
 \begin{proof}
-The value of a term depends only on finitely many variables (\lean{evalTau\_congr}) and is a primitive recursive
-function of their values, since $\tau(n) = \sum_{i \le n} [\,i > 0 \text{ and } i \mid n\,]$
-(\lean{primrec\_evalTau}). So $e$ has a solution with $x_0 = n$ exactly when some finite list of values satisfies it
-(\lean{exists\_iff\_list}), and an unbounded search over such lists halts exactly on these $n$.
+Fix $x$ and put $h_1=1$, $h_2=6x+1$, $h_3=6x+7$; each $h_b$ is congruent to $1$ modulo $6$. Take variables $\beta$ and
+$u_b,v_b$ for $b=1,2,3$, and the affine-linear forms $\beta$ and, for each block $b$ and each of its five numbers $r$,
+the forms $r$ and $c_i\beta\pm r$. These are $1+3\cdot5\cdot7=106$ forms in seven variables, and their linear parts are
+pairwise linearly independent. Let $K$ be the open cone
+\[\beta>0,\qquad \beta<v_b<2\beta,\qquad 4\beta<u_b<5\beta\qquad(b=1,2,3).\]
+At the point $\beta=2$, $u_b=9$, $v_b=3$ of $K$ every linear part is positive.
+
+\emph{Local conditions.} Let $p$ be a prime, and take $\beta\equiv1\pmod p$. For $p=2,3$ take $u_b\equiv v_b\equiv1$;
+since $h_b\equiv1\pmod6$, every form is then prime to $p$. For $5\le p\le23$ we have $c_i\equiv0$, so every form other
+than $\beta$ is $\equiv\pm r$; take $v_b\equiv1$, which leaves four residues of $u_b$ to avoid. For $p\ge29$, choose
+$v_b$ outside at most seven residues and then $u_b$ outside at most $28$.
+
+By Theorem~\ref{thm:gt} there are infinitely many points of $K\cap\Z^7$ at which all $106$ forms are prime, and hence
+such points with $\beta$ arbitrarily large. Take one with $\beta\ge2\max_bh_b$ and $\beta^2>K_2M$. In $K$ every number
+$r$ satisfies $\beta<r<5\beta+4\beta+2h_b\le10\beta$, so $r\ne\beta$, $r\le K_1\beta$, $\beta\le K_2r$ and $r<c_i\beta$.
 \end{proof}
 
-\section{Remarks}
+\section{Proofs of Theorems A and B}\label{sec:proofs}
 
-\emph{What is not claimed.} The theorem assumes Definition~\ref{def:gt}; that corollary is not proved in Lean here.
-Nothing is claimed about single equations in $+$ and $\sigma$ alone at depth one, or about any particular equation.
-We claim no novelty or priority; the literature search behind Section~1 was targeted and not exhaustive.
+\begin{proof}[Proof of Theorem A]
+By Propositions~\ref{prop:pattern} and~\ref{prop:sqcomplete} and Theorem~\ref{thm:sq}, squaring, and hence
+multiplication, is existentially definable from linear equations and the tests $\tau(x)=3$ and $\tau(x)=4$. By
+Theorem~\ref{thm:dprm}, every computably enumerable set is defined by a finite system of such formulas with one
+variable as a parameter, and solvability of such systems is undecidable. Proposition~\ref{prop:single} turns each
+system into one equation of depth at most one, computably and preserving solvability, also with the parameter kept.
+\end{proof}
 
-\emph{The role of primes.} The construction detects squares only through the level $\tau = 3$, so every certified
-square comes with prime witnesses, and the squaring formula needs those witnesses in a linear pattern. The tie lemma
-uses three pairs $c_i\beta \pm r$ in one plane, eight forms in two variables, so the pattern has complexity well above
-one and lies beyond the range of the classical circle method.
+\begin{proof}[Proof of Theorem B]
+The value of a $(+,\tau)$-term depends only on the finitely many variables occurring in it, and is a primitive
+recursive function of their values, since $\tau(n)$ is the number of $1\le i\le n$ with $i\mid n$. So $e(a,\bar y)$ is
+solvable exactly when some finite list of values of $\bar y$ satisfies it, and a search through all such lists halts
+exactly for these $a$. The second statement follows with Theorem~A.
+\end{proof}
 
-\emph{Acknowledgements.} The results, proofs and Lean formalization were developed with substantial assistance from
-AI systems, mainly Claude (Anthropic). The author, who has a background in software engineering, directed and
-checked the work and is responsible for its content.
+\section{Formalization}\label{sec:lean}
 
-\begin{thebibliography}{9}
+Theorems A and B are formalized in Lean~4 (version 4.34.1) with Mathlib, in the repository
+\url{https://github.com/davidrjones77/tau-depth-one-undecidable}. Theorem~\ref{thm:gt} is not formalized: the
+development states it, for cones cut out by finitely many strict integer inequalities, as the proposition
+\lean{GreenTaoCor}, and Theorem~A is proved under this hypothesis. Apart from it the development contains no
+unproved statements, and every main theorem depends only on the three standard axioms of Lean's logic (propositional
+extensionality, the axiom of choice and quotient soundness). Table~\ref{tab:lean} lists the main statements; all are
+in the namespace \lean{TauDepthOne} except the DPRM theorem.
 
-\bibitem{dprm}
-M. Davis, \emph{Hilbert's tenth problem is unsolvable}, Amer. Math. Monthly \textbf{80} (1973), 233--269.
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}@{}}
+\toprule
+Lean name & Content \\
+\midrule
+\lean{GreenTaoCor} & Theorem \ref{thm:gt} for polyhedral cones (hypothesis)\\
+\lean{DPRM.re\_dioph}, \lean{DPRM.hilbert\_tenth} & Theorem \ref{thm:dprm} (unary form)\\
+\lean{card\_divisors\_eq\_three\_iff}, \lean{semiT\_of\_card\_four} & Lemma \ref{lem:levels}\\
+\lean{wmerge\_eq\_iff} & Lemma \ref{lem:merge}\\
+\lean{tau\_two\_mul\_eq\_iff} & Lemma \ref{lem:pow2}\\
+\lean{mergeEq\_iff}, \lean{depth\_mergeEq}, \lean{primrec\_mergeEq} & Proposition \ref{prop:single}\\
+\lean{tie\_lemma}, \lean{tie\_sound} & Lemma \ref{lem:tie}, Corollary \ref{cor:tie}\\
+\lean{block\_sound}, \lean{sqForm\_sound} & Lemma \ref{lem:block}, Theorem \ref{thm:sq}\\
+\lean{Pattern}, \lean{sqForm\_complete} & Definition \ref{def:pattern}, Proposition \ref{prop:sqcomplete}\\
+\lean{pattern\_of\_greenTao}, \lean{pattern\_P} & Proposition \ref{prop:pattern}\\
+\lean{single\_depth\_one\_tau\_undecidable\_of\_greenTao} & Theorem A, undecidability\\
+\lean{single\_depth\_one\_tau\_re\_of\_greenTao} & Theorem A, computably enumerable sets\\
+\lean{single\_depth\_one\_tau\_param\_undecidable\_of\_greenTao} & Theorem A, one fixed equation\\
+\lean{tau\_solvable\_re}, \lean{depth\_one\_tau\_iff\_re} & Theorem B\\
+\bottomrule
+\end{tabular}
+\caption{Main statements of the formalization.}\label{tab:lean}
+\end{table}
 
-\bibitem{gt}
-B. Green and T. Tao, \emph{Linear equations in primes}, Ann. of Math. (2) \textbf{171} (2010), 1753--1850.
+The decision problem is stated as a property of equations given as data. Terms are coded by an explicit bijection
+with $\N$ (a variable $x$ has code $4x$, a constant $n$ has code $4n+1$, a sum has code $4\langle a,b\rangle+2$ and
+$\tau$ of a term has code $4a+3$, where $\langle\cdot,\cdot\rangle$ is Mathlib's pairing function), and an equation is a
+pair of terms. Undecidability is the statement that no computable predicate, in Mathlib's sense, agrees with
+solvability on the equations of depth at most one. The map of Proposition~\ref{prop:single} is formalized as a
+primitive recursive function. The statement \lean{GreenTaoCor} was checked against Corollary~1.9 and Lemma~1.6 of
+\cite{GT10}.
 
-\bibitem{gt-mobius}
-B. Green and T. Tao, \emph{The Möbius function is strongly orthogonal to nilsequences}, Ann. of Math. (2)
-\textbf{175} (2012), 541--566.
+The formalization includes a proof of the DPRM theorem in its unary form, built on Carneiro's Lean proof that
+exponentiation is Diophantine \cite{Car18}. Complete formal proofs of DPRM had earlier been given in Coq \cite{LWF19}
+and Isabelle \cite{AFP-DPRM}, and, in Lean~4 with Mathlib, by Freer \cite{Freer26}.
 
-\bibitem{gtz}
-B. Green, T. Tao and T. Ziegler, \emph{An inverse theorem for the Gowers $U^{s+1}[N]$-norm}, Ann. of Math. (2)
-\textbf{176} (2012), 1231--1372.
+\section{Open problems}\label{sec:open}
 
-\bibitem{mathlib}
-The Mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International
-Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\begin{question}\label{q:sigma}
+Is solvability decidable for single equations $a_1\sigma(L_1)+\dots+a_k\sigma(L_k)=L_0$, where the $a_i$ are integers
+and the $L_i$ are affine forms in the variables with coefficients in $\N$?
+\end{question}
 
-\bibitem{matiyasevich}
-Yu. V. Matiyasevich, \emph{Enumerable sets are Diophantine}, Soviet Math. Dokl. \textbf{11} (1970), 354--358.
+The proof of Theorem~A uses $\tau$ only through the levels $\tau=3$ and $\tau=4$ and the test for powers of two. For
+$\sigma$ the test for powers of two is available, $\sigma(2n)\ge2\sigma(n)+1$ \cite{Jon26}, but no fixed level of a
+bounded-below expression of depth one in $\sigma$ is known to single out the squares of primes: $\sigma(p^2)-p^2-1=p$
+is unbounded. For $\sigma+\varphi$, where $\varphi$ is Euler's function, the expression $\sigma(n)+\varphi(n)-2n$ is
+nonnegative, equals $1$ exactly at the squares of primes and $2$ exactly at the products of two distinct primes, and the
+same construction applies.
 
-\bibitem{pasten}
-H. Pasten, \emph{Arithmetic problems around the ABC conjecture and connections with logic}, PhD thesis, Queen's
-University, 2014.
+\begin{question}
+Can the use of Theorem~\ref{thm:gt} be avoided? The forms in the proof of Proposition~\ref{prop:pattern} include eight
+forms in the two variables $\beta,r$, so the pattern lies beyond the classical circle method. With nesting depth two
+the difficulty disappears: for every $n$, $2\tau(\tau(n))\ge\tau(2\tau(n))$, with equality exactly when $\tau(n)$ is
+odd or zero, that is, when $n$ is a square; so the squares are detected by a bounded-below condition of depth two, and
+with the primes they define multiplication \cite{Pas14,Jon26}.
+\end{question}
+
+\begin{question}
+For which arithmetic functions $f$ is solvability of single $(+,f)$-equations of depth one undecidable? By the method
+of this article it suffices that two levels of bounded-below expressions of depth one in $f$ define the squares of
+primes and a set between the products of two distinct primes and the numbers with four divisors, together with a
+bounded-below test for powers of two.
+\end{question}
+
+\section*{Acknowledgements}
+The results, proofs, Lean formalization and text were developed with substantial assistance from the AI system Claude
+(Anthropic). The author checked the work and is responsible for its content.
+
+\begin{thebibliography}{99}
+
+\bibitem{AFP-DPRM}
+J.~Bayer, M.~David, B.~Stock, A.~Pal, Yu.~V.~Matiyasevich and D.~Schleicher,
+\emph{Diophantine equations and the DPRM theorem},
+Archive of Formal Proofs (2022), \url{https://isa-afp.org/entries/DPRM_Theorem.html}.
+
+\bibitem{Car18}
+M.~Carneiro,
+\emph{A Lean formalization of Matiyasevi\v{c}'s theorem},
+arXiv:1802.01795 (2018).
+
+\bibitem{Davis73}
+M.~Davis,
+\emph{Hilbert's tenth problem is unsolvable},
+Amer. Math. Monthly \textbf{80} (1973), 233--269.
+
+\bibitem{DPR61}
+M.~Davis, H.~Putnam and J.~Robinson,
+\emph{The decision problem for exponential Diophantine equations},
+Ann. of Math. (2) \textbf{74} (1961), 425--436.
+
+\bibitem{Freer26}
+C.~Freer,
+\emph{Hilbert's tenth problem in Lean}, software, version 2.4.0 (2026),
+\url{https://github.com/cameronfreer/hilbert10}.
+
+\bibitem{GT10}
+B.~Green and T.~Tao,
+\emph{Linear equations in primes},
+Ann. of Math. (2) \textbf{171} (2010), 1753--1850.
+
+\bibitem{GT12}
+B.~Green and T.~Tao,
+\emph{The M\"obius function is strongly orthogonal to nilsequences},
+Ann. of Math. (2) \textbf{175} (2012), 541--566.
+
+\bibitem{GTZ12}
+B.~Green, T.~Tao and T.~Ziegler,
+\emph{An inverse theorem for the Gowers $U^{s+1}[N]$-norm},
+Ann. of Math. (2) \textbf{176} (2012), 1231--1372.
+
+\bibitem{Jon26}
+D.~R.~Jones,
+\emph{Equations in addition and the sum-of-divisors function are undecidable},
+preprint (2026), \url{https://github.com/davidrjones77/plus-sigma-undecidable}.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer (2021), 625--635.
+
+\bibitem{LWF19}
+D.~Larchey-Wendling and Y.~Forster,
+\emph{Hilbert's tenth problem in Coq},
+in: 4th International Conference on Formal Structures for Computation and Deduction (FSCD 2019), LIPIcs \textbf{131}
+(2019).
+
+\bibitem{Mat70}
+Yu.~V.~Matiyasevich,
+\emph{Enumerable sets are Diophantine},
+Soviet Math. Dokl. \textbf{11} (1970), 354--358.
+
+\bibitem{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+
+\bibitem{Pas14}
+H.~Pasten,
+\emph{Arithmetic problems around the ABC conjecture and connections with logic},
+PhD thesis, Queen's University, Kingston (2014).
 
 \end{thebibliography}
 
