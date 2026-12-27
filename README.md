@@ -2,6 +2,8 @@
 
 David R. Jones · December 2026
 
+**Paper:** [paper/tau-depth-one.pdf](paper/tau-depth-one.pdf) (LaTeX source [paper/tau-depth-one.tex](paper/tau-depth-one.tex)).
+
 ## Main result
 
 Let τ(n) be the number of divisors of n (with τ(0) = 0). Consider single equations
@@ -79,7 +81,7 @@ The build has no warnings.
 | `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the theorems in terms of the prime pattern |
 | `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems |
 | `TauDepthOne/Converse.lean` | Every equation in `+` and `τ` defines a computably enumerable set |
-| `paper/tau-depth-one.tex`, `paper/tau-depth-one.pdf` | The article, with Lean names for each step |
+| [`paper/tau-depth-one.pdf`](paper/tau-depth-one.pdf), [`paper/tau-depth-one.tex`](paper/tau-depth-one.tex) | The article and its LaTeX source |
 
 The Lean code was extracted from a larger research development. Only the declarations that the five main theorems
 depend on are included.
