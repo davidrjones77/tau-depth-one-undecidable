@@ -28,6 +28,12 @@ applied only to τ-free terms (nesting depth one). The unknowns range over the n
 * **One fixed equation.** There is one such equation whose solvability, with the first unknown set to n, is not a
   computable function of n (`TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao`).
 
+**The same for σ + φ.** All of the above holds with τ replaced by ψ(n) = σ(n) + φ(n), where σ is the sum of divisors
+and φ is Euler's function: `TauDepthOne.single_sigma_totient_undecidable_of_greenTao`,
+`TauDepthOne.single_sigma_totient_re_of_greenTao`,
+`TauDepthOne.single_sigma_totient_param_undecidable_of_greenTao`, and, with no hypothesis,
+`TauDepthOne.sigma_totient_solvable_re`; hence `TauDepthOne.depth_one_sigma_totient_iff_re`.
+
 Everything is proved in Lean 4 with Mathlib, with no `sorry` and only the standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`). The one hypothesis is stated explicitly as a Lean proposition.
 
@@ -59,6 +65,11 @@ The τ-tests used are bounded below, so any finite list of them merges into one 
 * The prime pattern supplies solutions, which gives completeness.
 * Multiplication follows, and undecidability then comes from the DPRM theorem (Hilbert's tenth problem).
 
+For ψ = σ + φ the same construction runs on different tests: ψ(n) ≥ 2n, with ψ(n) = 2n + 1 exactly for squares of
+primes and ψ(n) = 2n + 2 exactly for products of two distinct primes (`TauDepthOne.psi_eq_one_iff`,
+`TauDepthOne.semi_of_psi`, `TauDepthOne.psi_mul_primes`); and ψ(4n) ≥ 2ψ(2n) + 1, with equality exactly at the powers
+of two (`TauDepthOne.psi_test_iff`).
+
 ## Building
 
 Lean 4.34.1 with Mathlib (revision pinned in `lake-manifest.json`):
@@ -69,7 +80,7 @@ lake build
 lake env lean CheckAxioms.lean
 ```
 
-`CheckAxioms.lean` prints the axioms of the five main theorems; each is `[propext, Classical.choice, Quot.sound]`.
+`CheckAxioms.lean` prints the axioms of the ten main theorems; each is `[propext, Classical.choice, Quot.sound]`.
 The build has no warnings.
 
 ## Files
@@ -78,15 +89,16 @@ The build has no warnings.
 |---|---|
 | `TauDepthOne/DPRM/BoundedQuantifier.lean` | DPRM theorem, part 1: Davis's bounded universal quantifier theorem |
 | `TauDepthOne/DPRM/HilbertTenth.lean` | DPRM theorem, part 2: computably enumerable sets are Diophantine; Hilbert's tenth problem |
-| `TauDepthOne/Basic.lean` | Terms in `+` and `τ`, equations, depth, and their coding as data |
+| `TauDepthOne/Basic.lean` | Terms in `+` and one unary function, equations, depth, and their coding as data |
 | `TauDepthOne/FlatLanguages.lean` | Systems of atomic formulas; from a definition of multiplication to undecidability |
 | `TauDepthOne/Tie.lean` | The tie lemma and the squaring formula; the tests `τ = 3` and `τ = 4` |
 | `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the theorems in terms of the prime pattern |
-| `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems |
-| `TauDepthOne/Converse.lean` | Every equation in `+` and `τ` defines a computably enumerable set |
+| `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems for `τ` |
+| `TauDepthOne/SigmaPhi.lean` | The tests for `σ + φ` and the main theorems for `σ + φ` |
+| `TauDepthOne/Converse.lean` | Every equation in `+` and a primitive recursive function (`τ`, `σ + φ`) defines a computably enumerable set |
 | [`paper/tau-depth-one.pdf`](paper/tau-depth-one.pdf), [`paper/tau-depth-one.tex`](paper/tau-depth-one.tex) | The article and its LaTeX source |
 
-The Lean code was extracted from a larger research development. Only the declarations that the five main theorems
+The Lean code was extracted from a larger research development. Only the declarations that the ten main theorems
 depend on are included.
 
 ## Relation to earlier work
@@ -97,7 +109,7 @@ depend on are included.
   H. Pasten, *Arithmetic problems around the ABC conjecture and connections with logic* (PhD thesis, Queen's
   University, 2014), Chapter 8, Corollary 197. That argument needs no Green–Tao.
 * The results here concern a *single* equation of nesting depth one. A targeted search found no earlier treatment of
-  single equations in + and τ; it was not exhaustive.
+  single equations in + and τ, or in + and σ + φ; it was not exhaustive.
 * For single equations in + and the sum-of-divisors function σ, see
   [plus-sigma-undecidable](https://github.com/davidrjones77/plus-sigma-undecidable). There the single-equation result
   uses nesting depth two and no hypothesis.

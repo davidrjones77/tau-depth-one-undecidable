@@ -14,6 +14,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem*{mainA}{Theorem A}
 \newtheorem*{mainB}{Theorem B}
+\newtheorem*{mainC}{Theorem C}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
@@ -49,8 +50,10 @@ the products of two distinct primes or cubes of primes, $\tau(x)=4$. The main in
 divisors is tied to the squares of its two prime factors by three pairs of squares. It yields a squaring formula
 whose soundness is elementary and whose completeness requires primes in a fixed linear pattern; we obtain that
 pattern from Corollary~1.9 of Green and Tao's \emph{Linear equations in primes}, which is unconditional by later work
-of Green, Tao and Ziegler and of Green and Tao. The proof, together with the DPRM theorem on which it rests, has been formalized in the
-Lean~4 proof assistant, with the Green--Tao corollary as an explicit hypothesis.
+of Green, Tao and Ziegler and of Green and Tao. The same results hold, by the same proof, for $\sigma+\varphi$, where $\sigma$ is the sum-of-divisors function and
+$\varphi$ is Euler's function: the levels $\sigma(x)+\varphi(x)=2x+1$ and $\sigma(x)+\varphi(x)=2x+2$ single out the
+squares of primes and the products of two distinct primes. The proofs, together with the DPRM theorem on which they
+rest, have been formalized in the Lean~4 proof assistant, with the Green--Tao corollary as an explicit hypothesis.
 \end{abstract}
 
 \maketitle
@@ -90,7 +93,15 @@ computably enumerable. Hence the sets defined by single $(+,\tau)$-equations of 
 a parameter, are exactly the computably enumerable sets.
 \end{mainB}
 
-Theorem~B is routine; Theorem~A is the content of the article. Its proof uses one deep input, a qualitative
+The method applies to other functions. Write $\psi(n)=\sigma(n)+\varphi(n)$, where $\sigma(n)$ is the sum of the
+divisors of $n$ and $\varphi$ is Euler's function, with $\sigma(0)=\varphi(0)=0$; $(+,\psi)$-terms and their depth are
+defined as for $\tau$.
+
+\begin{mainC}
+Theorems~A and~B hold with $\tau$ replaced by $\psi=\sigma+\varphi$.
+\end{mainC}
+
+Theorem~B is routine; Theorem~A is the content of the article, and Theorem~C follows from its proof. Its proof uses one deep input, a qualitative
 consequence of the Green--Tao theorem on linear equations in primes (Theorem~\ref{thm:gt}). Green and Tao \cite{GT10}
 proved it assuming two conjectures, the inverse conjecture for the Gowers norms and the M\"obius--nilsequences
 conjecture; these were later proved by Green and Tao \cite{GT08} (the inverse conjecture for the $U^3$ norm), by
@@ -115,7 +126,7 @@ compute $4h^2$ linearly, and three such blocks define squaring. The intended wit
 $c\beta\pm r$ for each of fifteen numbers $r$ in a linear configuration; Corollary~1.9 of \cite{GT10} supplies them.
 
 \subsection*{Formalization}
-Theorems A and B, and the DPRM theorem in the form used here, have been formalized in Lean~4 \cite{Lean4} with the
+Theorems A, B and C, and the DPRM theorem in the form used here, have been formalized in Lean~4 \cite{Lean4} with the
 Mathlib library \cite{Mathlib20}; the Green--Tao corollary is an explicit hypothesis of the formal statements. See
 Section~\ref{sec:lean}.
 
@@ -123,7 +134,8 @@ Section~\ref{sec:lean}.
 Section~\ref{sec:prelim} fixes notation and states the two external inputs. Section~\ref{sec:merge} reduces
 Theorem~A to an existential definition of multiplication from linear equations and the tests $\tau=3$ and $\tau=4$.
 Sections~\ref{sec:tie} and~\ref{sec:square} prove the tie lemma and build a squaring formula, and
-Section~\ref{sec:gt} proves its completeness. Section~\ref{sec:proofs} proves Theorems A and B.
+Section~\ref{sec:gt} proves its completeness. Section~\ref{sec:proofs} proves Theorems A and B, and
+Section~\ref{sec:psi} proves Theorem~C.
 Section~\ref{sec:lean} describes the formalization and Section~\ref{sec:open} lists open problems.
 
 \section{Preliminaries}\label{sec:prelim}
@@ -371,9 +383,51 @@ solvable exactly when some finite list of values of $\bar y$ satisfies it, and a
 exactly for these $a$. The second statement follows with Theorem~A.
 \end{proof}
 
+\section{The function \texorpdfstring{$\sigma+\varphi$}{sigma + phi}}\label{sec:psi}
+
+Let $\psi=\sigma+\varphi$ and $E(n)=\psi(n)-2n$.
+
+\begin{lemma}\label{lem:psilevels}
+For every $n\in\N$, $E(n)\ge0$. Moreover $E(n)=1$ if and only if $n\in\PSq$, and $E(n)=2$ if and only if $n=pq$ for
+distinct primes $p,q$.
+\end{lemma}
+
+\begin{proof}
+We have $E(0)=E(1)=0$. For a prime power, $\sigma(p^k)=(p^{k+1}-1)/(p-1)$ and $\varphi(p^k)=p^k-p^{k-1}$, so
+$E(p^k)=(p^{k-1}-1)/(p-1)$, which is $0$, $1$ or at least $p+1$ according as $k=1$, $k=2$ or $k\ge3$. Let $n$ have
+distinct prime factors $p_1<\dots<p_s$ with $s\ge2$. Then $\sigma(n)\ge n\prod_i(1+1/p_i)$, with equality exactly when
+$n$ is squarefree, and $\varphi(n)=n\prod_i(1-1/p_i)$. Expanding the two products, the terms of odd degree cancel and
+$E(n)\ge 2n\,e_2$, where $e_2$ is the second elementary symmetric function of the $1/p_i$; so
+$E(n)\ge 2n/(p_1p_2)\ge2$, with equality exactly when $n=p_1p_2$.
+\end{proof}
+
+\begin{lemma}\label{lem:psipow2}
+For every $n\ge1$, $\psi(4n)\ge2\psi(2n)+1$, with equality if and only if $n$ is a power of $2$.
+\end{lemma}
+
+\begin{proof}
+Since $2n$ is even, $\varphi(4n)=2\varphi(2n)$. Write $2n=2^km$ with $k\ge1$ and $m$ odd. Then
+$\sigma(4n)-2\sigma(2n)=\bigl((2^{k+2}-1)-2(2^{k+1}-1)\bigr)\sigma(m)=\sigma(m)$, so
+$\psi(4n)-2\psi(2n)=\sigma(m)\ge1$, with equality exactly when $m=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem C]
+Replace the conditions of Proposition~\ref{prop:single} by $\bigl(\psi(4N),2\psi(2N)+1\bigr)$ for the three numbers
+$N\ge1$ of each linear formula, and the tests by $\bigl(\psi(x),2x+1\bigr)$ and $\bigl(\psi(x),2x+2\bigr)$. These have
+depth at most one and are bounded below, since $\psi(x)\ge2x$ by Lemma~\ref{lem:psilevels}. By
+Lemmas~\ref{lem:psipow2} and~\ref{lem:eqgadget} and Lemma~\ref{lem:merge}, Proposition~\ref{prop:single} holds for the
+tests $\psi(x)=2x+1$ and $\psi(x)=2x+2$. By Lemma~\ref{lem:psilevels} these tests define $\PSq$ and the set of products
+of two distinct primes. Sections~\ref{sec:tie}--\ref{sec:gt} use the test $\tau(x)=4$ only through two facts: every
+number it accepts lies in $\Semi$ (in Lemma~\ref{lem:tie}), and it accepts every product of two distinct primes (in
+Proposition~\ref{prop:sqcomplete}). Both hold for $\psi(x)=2x+2$. So squaring, and hence multiplication, is
+existentially definable from linear equations and the two $\psi$-tests, and the proof of Theorem~A gives Theorem~A for
+$\psi$. For Theorem~B, $\sigma(n)$ is the sum of the $1\le i\le n$ with $i\mid n$ and $\varphi(n)$ the number of
+$1\le i\le n$ with $\gcd(i,n)=1$, so $\psi$ is primitive recursive and the proof of Theorem~B applies.
+\end{proof}
+
 \section{Formalization}\label{sec:lean}
 
-Theorems A and B are formalized in Lean~4 (version 4.34.1) with Mathlib, in the repository
+Theorems A, B and C are formalized in Lean~4 (version 4.34.1) with Mathlib, in the repository
 \url{https://github.com/davidrjones77/tau-depth-one-undecidable}. Theorem~\ref{thm:gt} is not formalized: the
 development states it, for cones cut out by finitely many strict integer inequalities, as the proposition
 \lean{GreenTaoCor}, and Theorem~A is proved under this hypothesis. Apart from it the development contains no
@@ -403,6 +457,10 @@ Lean name & Content \\
 \lean{single\_depth\_one\_tau\_re\_of\_greenTao} & Theorem A, computably enumerable sets\\
 \lean{single\_depth\_one\_tau\_param\_undecidable\_of\_greenTao} & Theorem A, one fixed equation\\
 \lean{tau\_solvable\_re}, \lean{depth\_one\_tau\_iff\_re} & Theorem B\\
+\lean{psi\_ge}, \lean{psi\_eq\_one\_iff}, \lean{semi\_of\_psi}, \lean{psi\_mul\_primes} & Lemma \ref{lem:psilevels}\\
+\lean{psi\_test\_le}, \lean{psi\_test\_iff} & Lemma \ref{lem:psipow2}\\
+\lean{single\_sigma\_totient\_undecidable\_of\_greenTao}, \lean{single\_sigma\_totient\_re\_of\_greenTao}, \lean{single\_sigma\_totient\_param\_undecidable\_of\_greenTao} & Theorem C, part A\\
+\lean{sigma\_totient\_solvable\_re}, \lean{depth\_one\_sigma\_totient\_iff\_re} & Theorem C, part B\\
 \bottomrule
 \end{tabular}
 \caption{Main statements of the formalization.}\label{tab:lean}
@@ -410,7 +468,7 @@ Lean name & Content \\
 
 The decision problem is stated as a property of equations given as data. Terms are coded by an explicit bijection
 with $\N$ (a variable $x$ has code $4x$, a constant $n$ has code $4n+1$, a sum has code $4\langle a,b\rangle+2$ and
-$\tau$ of a term has code $4a+3$, where $\langle\cdot,\cdot\rangle$ is Mathlib's pairing function), and an equation is a
+the unary function applied to a term has code $4a+3$, where $\langle\cdot,\cdot\rangle$ is Mathlib's pairing function), and an equation is a
 pair of terms. Undecidability is the statement that no computable predicate, in Mathlib's sense, agrees with
 solvability on the equations of depth at most one. The map of Proposition~\ref{prop:single} is formalized as a
 primitive recursive function. The statement \lean{GreenTaoCor} was checked against Corollary~1.9 and Lemma~1.6 of
@@ -430,16 +488,7 @@ and the $L_i$ are affine forms in the variables with coefficients in $\N$?
 The proof of Theorem~A uses $\tau$ only through the levels $\tau=3$ and $\tau=4$ and the test for powers of two. For
 $\sigma$ the test for powers of two is available, $\sigma(2n)\ge2\sigma(n)+1$ \cite{Jon26}, but no fixed level of a
 bounded-below expression of depth one in $\sigma$ is known to single out the squares of primes: $\sigma(p^2)-p^2-1=p$
-is unbounded. For $\sigma+\varphi$, where $\varphi$ is Euler's function, the expression
-$E(n)=\sigma(n)+\varphi(n)-2n$ is nonnegative, equals $1$ exactly at the squares of primes and equals $2$ exactly at
-the products of two distinct primes. Indeed $E(0)=E(1)=0$, and for a prime power,
-$E(p^k)=(p^{k-1}-1)/(p-1)$, which is $0$, $1$ or at least $p+1$ according as $k=1$, $k=2$ or $k\ge3$. If $n$ has
-distinct prime factors $p_1<\dots<p_s$ with $s\ge2$, then $\sigma(n)\ge n\prod_i(1+1/p_i)$, with equality exactly when
-$n$ is squarefree, and $\varphi(n)=n\prod_i(1-1/p_i)$; expanding the products gives $E(n)\ge 2n\,e_2$, where $e_2$ is
-the second elementary symmetric function of the $1/p_i$, so $E(n)\ge 2n/(p_1p_2)\ge2$, with equality exactly when
-$n=p_1p_2$. Writing $f=\sigma+\varphi$ and $n=2^km$ with $m$ odd, one also has $f(4n)-2f(2n)=\sigma(m)$, so
-$f(4n)\ge 2f(2n)+1$ for $n\ge1$, with equality exactly at the powers of $2$. The construction of this article therefore
-applies unchanged to single $(+,f)$-equations of depth one.
+is unbounded. For $\sigma+\varphi$ such levels exist (Lemma~\ref{lem:psilevels}), which gives Theorem~C.
 
 \begin{question}
 Can the use of Theorem~\ref{thm:gt} be avoided? The forms in the proof of Proposition~\ref{prop:pattern} include eight

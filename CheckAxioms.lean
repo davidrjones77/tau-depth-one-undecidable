@@ -9,3 +9,8 @@ import TauDepthOne
 #print axioms TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao
 #print axioms TauDepthOne.tau_solvable_re
 #print axioms TauDepthOne.depth_one_tau_iff_re
+#print axioms TauDepthOne.single_sigma_totient_undecidable_of_greenTao
+#print axioms TauDepthOne.single_sigma_totient_re_of_greenTao
+#print axioms TauDepthOne.single_sigma_totient_param_undecidable_of_greenTao
+#print axioms TauDepthOne.sigma_totient_solvable_re
+#print axioms TauDepthOne.depth_one_sigma_totient_iff_re

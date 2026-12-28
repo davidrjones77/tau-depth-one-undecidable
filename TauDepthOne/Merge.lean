@@ -55,12 +55,12 @@ theorem wit_spec (a : ℕ) : a + wit a + 1 = 2 ^ (a + 1) := by
 
 /-! ## Weighted merging -/
 
-/-- Evaluation of a term with a unary function `f` in place of `τ`. -/
+/-- Evaluation of a term with the unary symbol read as the function `f`. -/
 def evalF (f : ℕ → ℕ) (w : ℕ → ℕ) : Tm ℕ → ℕ
   | Tm.var i => w i
   | Tm.num n => n
   | Tm.add a b => evalF f w a + evalF f w b
-  | Tm.tau a => f (evalF f w a)
+  | Tm.app a => f (evalF f w a)
 
 /-- `n` copies of `t` added up. -/
 def smul : ℕ → Tm ℕ → Tm ℕ
@@ -234,7 +234,7 @@ def atomC (a : LAtom 2 ℕ) : Tm ℕ := Tm.var (2 * Encodable.encode a + 1)
 /-- The level condition of an atom (`0 = 0` for a linear atom). -/
 def atomLv : LAtom 2 ℕ → Tm ℕ × Tm ℕ :=
   LAtom.lift (fun _ => (Tm.num 0, Tm.num 0)) (fun _ => (Tm.num 0, Tm.num 0))
-    (fun p => (Tm.tau (Tm.var (2 * p.2.1)), K.lvR p.1 (Tm.var (2 * p.2.1))))
+    (fun p => (Tm.app (Tm.var (2 * p.2.1)), K.lvR p.1 (Tm.var (2 * p.2.1))))
 
 /-- The four conditions of an atom. -/
 def conds (a : LAtom 2 ℕ) : List (Tm ℕ × Tm ℕ) :=
@@ -524,7 +524,7 @@ theorem primrec_atomC : Primrec atomC :=
 
 theorem primrec_atomLv (K : Kit) : Primrec (atomLv K) :=
   LAtom.primrec_lift (Primrec.const (Tm.num 0, Tm.num 0)) (Primrec.const (Tm.num 0, Tm.num 0))
-    ((Tm.primrec_tau.comp (primrec_var2 (Primrec.fst.comp Primrec.snd))).pair
+    ((Tm.primrec_app.comp (primrec_var2 (Primrec.fst.comp Primrec.snd))).pair
       (K.lvR_prim.comp (Primrec.fin_val.comp Primrec.fst)
         (primrec_var2 (Primrec.fst.comp Primrec.snd))))
 
@@ -576,8 +576,8 @@ theorem single_undecidable_of_kit {R : Rels 2} (K : Kit)
 `τ = 3` and `τ = 4`. -/
 def tauKit : Kit where
   f := fun n => n.divisors.card
-  tL := fun t => Tm.tau (Tm.add t t)
-  tR := fun t => Tm.add (Tm.tau t) (Tm.num 1)
+  tL := fun t => Tm.app (Tm.add t t)
+  tR := fun t => Tm.add (Tm.app t) (Tm.num 1)
   PL := fun n => (n + n).divisors.card
   PR := fun n => n.divisors.card + 1
   tL_eval := fun _ _ => rfl
@@ -591,8 +591,8 @@ def tauKit : Kit where
   tL_depth := fun t ht => by simp [Tm.depth, ht]
   tR_depth := fun t ht => by simp [Tm.depth, ht]
   lvR_depth := fun _ _ _ => Nat.zero_le _
-  tL_prim := Tm.primrec_tau.comp (Tm.primrec_add.comp Primrec.id Primrec.id)
-  tR_prim := Tm.primrec_add.comp (Tm.primrec_tau.comp Primrec.id) (Primrec.const (Tm.num 1))
+  tL_prim := Tm.primrec_app.comp (Tm.primrec_add.comp Primrec.id Primrec.id)
+  tR_prim := Tm.primrec_add.comp (Tm.primrec_app.comp Primrec.id) (Primrec.const (Tm.num 1))
   lvR_prim := (Tm.primrec_num.comp (Primrec.nat_add.comp Primrec.fst (Primrec.const 3))).to₂
 
 theorem evalTau_eq (w : ℕ → ℕ) (t : Tm ℕ) : t.evalTau w = evalF tauKit.f w t := by
@@ -600,7 +600,7 @@ theorem evalTau_eq (w : ℕ → ℕ) (t : Tm ℕ) : t.evalTau w = evalF tauKit.f
   | var i => rfl
   | num n => rfl
   | add a b iha ihb => simp only [Tm.evalTau, evalF, iha, ihb]
-  | tau a iha => simp only [Tm.evalTau, evalF, iha]; rfl
+  | app a iha => simp only [Tm.evalTau, evalF, iha]; rfl
 
 theorem tauKit_levels (r : Fin 2) (n y : ℕ) : tauKit.f n = tauKit.VR r n ↔ RTau34 r n y := by
   show n.divisors.card = (r : ℕ) + 3 ↔

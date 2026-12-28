@@ -7,9 +7,10 @@ import TauDepthOne.DPRM.HilbertTenth
 /-!
 # Terms, equations and their coding
 
-Terms are built from variables, numerals, `+` and `τ`, where `τ(n)` is the number of divisors of `n`
-(with `τ(0) = 0`). An equation is a pair of terms. The *depth* of a term counts nested applications
-of `τ`; the main theorems concern equations whose two sides have depth at most one.
+Terms are built from variables, numerals, `+` and one unary function symbol. Read as `τ`, the number
+of divisors (with `τ(0) = 0`), they are the `(+, τ)`-terms; read as `σ + φ`, the `(+, σ + φ)`-terms.
+An equation is a pair of terms. The *depth* of a term counts nested applications of the unary
+symbol; the main theorems concern equations whose two sides have depth at most one.
 
 Equations over `ℕ`-indexed variables are coded by an explicit bijection with `ℕ`
 (`TauDepthOne.Tm.encodeNat`), which makes them data for `ComputablePred` and `REPred`.
@@ -17,12 +18,13 @@ Equations over `ℕ`-indexed variables are coded by an explicit bijection with `
 
 namespace TauDepthOne
 
-/-- Terms built from variables, numerals, `+` and `τ`. -/
+/-- Terms built from variables, numerals, `+` and one unary function symbol `app`. `Tm.evalTau`
+reads `app` as `τ`; `TauDepthOne.evalF f` reads it as an arbitrary function `f`. -/
 inductive Tm (ι : Type) where
   | var : ι → Tm ι
   | num : ℕ → Tm ι
   | add : Tm ι → Tm ι → Tm ι
-  | tau : Tm ι → Tm ι
+  | app : Tm ι → Tm ι
 
 /-- An equation between two terms. -/
 structure Eqn (ι : Type) where
@@ -36,24 +38,24 @@ def evalTau (w : ℕ → ℕ) : Tm ℕ → ℕ
   | var i => w i
   | num n => n
   | add a b => a.evalTau w + b.evalTau w
-  | tau a => (a.evalTau w).divisors.card
+  | app a => (a.evalTau w).divisors.card
 
-/-- Nesting depth of `τ` in a term. -/
+/-- Nesting depth of the unary symbol in a term. -/
 def depth {κ : Type} : Tm κ → ℕ
   | var _ => 0
   | num _ => 0
   | add a b => max a.depth b.depth
-  | tau a => a.depth + 1
+  | app a => a.depth + 1
 
 /-! ## Terms and equations as data -/
 
 /-- An explicit coding of terms by natural numbers:
-`var x ↦ 4x`, `num n ↦ 4n + 1`, `a + b ↦ 4·⟨a, b⟩ + 2`, `τ a ↦ 4a + 3`. -/
+`var x ↦ 4x`, `num n ↦ 4n + 1`, `a + b ↦ 4·⟨a, b⟩ + 2`, `app a ↦ 4a + 3`. -/
 def encodeNat : Tm ℕ → ℕ
   | var x => 4 * x
   | num n => 4 * n + 1
   | add a b => 4 * Nat.pair (encodeNat a) (encodeNat b) + 2
-  | tau a => 4 * encodeNat a + 3
+  | app a => 4 * encodeNat a + 3
 
 /-- The inverse of `encodeNat`. -/
 def decodeNat (n : ℕ) : Tm ℕ :=
@@ -66,7 +68,7 @@ def decodeNat (n : ℕ) : Tm ℕ :=
     add (decodeNat (n / 4).unpair.1) (decodeNat (n / 4).unpair.2)
   else
     have : n / 4 < n := by omega
-    tau (decodeNat (n / 4))
+    app (decodeNat (n / 4))
 
 theorem decodeNat_encodeNat : ∀ t : Tm ℕ, decodeNat (encodeNat t) = t
   | var x => by
@@ -81,7 +83,7 @@ theorem decodeNat_encodeNat : ∀ t : Tm ℕ, decodeNat (encodeNat t) = t
       rw [encodeNat, decodeNat, dite_eq_right (by omega), dite_eq_right (by omega),
         dite_eq_left (by omega)]
       simp only [h, Nat.unpair_pair, decodeNat_encodeNat a, decodeNat_encodeNat b]
-  | tau a => by
+  | app a => by
       have h : (4 * encodeNat a + 3) / 4 = encodeNat a := by omega
       rw [encodeNat, decodeNat, dite_eq_right (by omega), dite_eq_right (by omega),
         dite_eq_right (by omega)]
@@ -124,7 +126,7 @@ theorem primrec_add : Primrec₂ (add : Tm ℕ → Tm ℕ → Tm ℕ) :=
             (Primrec.encode.comp Primrec.snd)))
         (Primrec.const 2)).of_eq fun _ => rfl)
 
-theorem primrec_tau : Primrec (tau : Tm ℕ → Tm ℕ) :=
+theorem primrec_app : Primrec (app : Tm ℕ → Tm ℕ) :=
   Primrec.encode_iff.1
     ((Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 4) Primrec.encode)
       (Primrec.const 3)).of_eq fun _ => rfl)
