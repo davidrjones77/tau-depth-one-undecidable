@@ -8,10 +8,8 @@ import TauDepthOne.Merge
 # Merging with bounded deficits
 
 A variant of `TauDepthOne.Merge` for conditions `l = r` with `r ≤ l + b`. Prepending `f = l - r` to
-    a
-merged residual `F ≥ -T` gives `((b + 1) T + 1) f + (b + 1) F`, which vanishes exactly when
-    `f = F = 0`
-and is at least `-((b + 1)² T + b)`. The accumulator records that deficit bound.
+a merged residual `F ≥ -T` gives `((b + 1) T + 1) f + (b + 1) F`, which vanishes exactly when
+`f = F = 0` and is at least `-((b + 1)² T + b)`. The accumulator records that deficit bound.
 -/
 
 namespace TauDepthOne
