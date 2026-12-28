@@ -17,10 +17,9 @@ five-square identity `(u − v + h)² + (u + 2v + 2h)² + 4h² = u² + 4v² + (u
 * Completeness (`TauDepthOne.sqForm_iff`) needs primes in a fixed linear pattern, the explicit
   hypothesis `TauDepthOne.Pattern`.
 
-Squaring defines multiplication, so any flat language with tests for prime squares and for
-numbers with four divisors defines multiplication, given the pattern
-(`TauDepthOne.mulDef_of_pattern`). For `τ` these are the tests `τ(x) = 3` and `τ(x) = 4`
-(`TauDepthOne.tau34_undecidable`).
+Squaring defines multiplication, so any flat language with tests for prime squares and for a set
+of numbers with four divisors containing the products of two distinct primes defines
+multiplication, given the pattern (`TauDepthOne.mulDef_of_pattern`). This is used for `σ + φ`.
 -/
 
 namespace TauDepthOne
@@ -889,144 +888,10 @@ theorem undecidable_of_pattern : ¬ ComputablePred (LSolvable R) :=
 
 end Def
 
-/-! ## The divisor function: the levels `τ = 3` and `τ = 4` -/
-
-/-- `τ(n) = 2` exactly when `n` is prime. -/
-theorem card_divisors_eq_two_iff (n : ℕ) : n.divisors.card = 2 ↔ n.Prime := by
-  constructor
-  · intro h
-    have hn0 : n ≠ 0 := by rintro rfl; simp at h
-    have hn1 : n ≠ 1 := by rintro rfl; simp at h
-    have hsub : ({1, n} : Finset ℕ) ⊆ n.divisors := by
-      intro d hd
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-      rcases hd with rfl | rfl <;> simp [hn0]
-    have hcard : ({1, n} : Finset ℕ).card = 2 := Finset.card_pair (Ne.symm hn1)
-    have heq : ({1, n} : Finset ℕ) = n.divisors :=
-      Finset.eq_of_subset_of_card_le hsub (by rw [h, hcard])
-    refine Nat.prime_def.2 ⟨by omega, fun d hd => ?_⟩
-    have : d ∈ n.divisors := Nat.mem_divisors.2 ⟨hd, hn0⟩
-    rw [← heq] at this
-    simpa using this
-  · intro hp
-    rw [hp.divisors]
-    exact Finset.card_pair (Ne.symm hp.one_lt.ne')
+/-! ## The number of divisors of a prime power -/
 
 theorem card_divisors_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) :
     (p ^ k).divisors.card = k + 1 := by
   rw [← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hp]
-
-/-- Splitting off a prime power: `τ(pᵏ m) = (k + 1) τ(m)`. -/
-theorem card_divisors_split {n : ℕ} (hn : 2 ≤ n) :
-    ∃ p k m : ℕ, p.Prime ∧ 0 < k ∧ ¬ p ∣ m ∧ n = p ^ k * m ∧
-      n.divisors.card = (k + 1) * m.divisors.card := by
-  obtain ⟨p, hp, hpn⟩ : ∃ p : ℕ, p.Prime ∧ p ∣ n :=
-    ⟨n.minFac, Nat.minFac_prime (by omega), Nat.minFac_dvd n⟩
-  obtain ⟨k, m, hpm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
-  have hk : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with rfl | h
-    · exfalso
-      apply hpm
-      rw [pow_zero, one_mul] at hnm
-      rw [← hnm]; exact hpn
-    · exact h
-  have hcop : Nat.Coprime (p ^ k) m := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpm).pow_left k
-  refine ⟨p, k, m, hp, hk, hpm, hnm, ?_⟩
-  rw [hnm, hcop.card_divisors_mul, card_divisors_prime_pow hp]
-
-theorem two_le_of_card_divisors {n t : ℕ} (h : n.divisors.card = t) (ht : 2 ≤ t) : 2 ≤ n := by
-  by_contra hn
-  have : n = 0 ∨ n = 1 := by omega
-  rcases this with rfl | rfl
-  · simp at h; omega
-  · simp at h; omega
-
-/-- `τ(n) = 3` exactly when `n` is the square of a prime. -/
-theorem card_divisors_eq_three_iff (n : ℕ) : n.divisors.card = 3 ↔ PSq n := by
-  constructor
-  · intro h
-    obtain ⟨p, k, m, hp, hk, -, hnm, hcard⟩ :=
-      card_divisors_split (two_le_of_card_divisors h (by norm_num))
-    rw [h] at hcard
-    have ht : m.divisors.card = 1 := by
-      rcases Nat.lt_or_ge m.divisors.card 2 with h2 | h2
-      · have : m.divisors.card = 0 ∨ m.divisors.card = 1 := by omega
-        rcases this with h0 | h1
-        · rw [h0] at hcard; omega
-        · exact h1
-      · have : 2 * 2 ≤ (k + 1) * m.divisors.card := Nat.mul_le_mul (by omega) h2
-        omega
-    rw [ht] at hcard
-    have hm : m = 1 := (Nat.divisors_card_eq_one_iff m).mp ht
-    have hk2 : k = 2 := by omega
-    subst hm hk2
-    exact ⟨p, hp, by rw [hnm]; ring⟩
-  · rintro ⟨p, hp, rfl⟩
-    exact card_divisors_prime_pow hp 2
-
-/-- `τ(n) = 4` only for products of two distinct primes and cubes of primes. -/
-theorem semiT_of_card_four {n : ℕ} (h : n.divisors.card = 4) : SemiT n := by
-  obtain ⟨p, k, m, hp, hk, hpm, hnm, hcard⟩ :=
-    card_divisors_split (two_le_of_card_divisors h (by norm_num))
-  rw [h] at hcard
-  rcases Nat.lt_or_ge m.divisors.card 4 with h4 | h4
-  · have : m.divisors.card = 0 ∨ m.divisors.card = 1 ∨ m.divisors.card = 2
-        ∨ m.divisors.card = 3 := by omega
-    rcases this with h0 | h1 | h2 | h3
-    · rw [h0] at hcard; omega
-    · rw [h1] at hcard
-      have hm : m = 1 := (Nat.divisors_card_eq_one_iff m).mp h1
-      have hk3 : k = 3 := by omega
-      subst hm hk3
-      exact Or.inr ⟨p, hp, by rw [hnm]; ring⟩
-    · rw [h2] at hcard
-      have hm : m.Prime := (card_divisors_eq_two_iff m).mp h2
-      have hk1 : k = 1 := by omega
-      subst hk1
-      refine Or.inl ⟨p, m, hp, hm, ?_, by rw [hnm]; ring⟩
-      rintro rfl
-      exact hpm dvd_rfl
-    · rw [h3] at hcard; omega
-  · have : 2 * 4 ≤ (k + 1) * m.divisors.card := Nat.mul_le_mul (by omega) h4
-    omega
-
-theorem card_divisors_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
-    (p * q).divisors.card = 4 := by
-  rw [((Nat.coprime_primes hp hq).mpr hne).card_divisors_mul,
-    (card_divisors_eq_two_iff p).mpr hp, (card_divisors_eq_two_iff q).mpr hq]
-
-/-- `τ(x) = 3` (symbol `0`) and `τ(x) = 4` (symbol `1`); the second argument is not used. -/
-def RTau34 : Rels 2 := fun r x _ => (r = 0 ∧ x.divisors.card = 3) ∨ (r = 1 ∧ x.divisors.card = 4)
-
-theorem ldef_psq_tau34 : LDef RTau34 {v : Fin 1 → ℕ | PSq (v 0)} :=
-  LDef.ext (ldef_atom (LAtom.rel 0 0 0)) (fun v => by
-    show ((0 : Fin 2) = 0 ∧ (v 0).divisors.card = 3) ∨ ((0 : Fin 2) = 1 ∧ (v 0).divisors.card = 4)
-      ↔ PSq (v 0)
-    constructor
-    · rintro (⟨-, h⟩ | ⟨h, -⟩)
-      · exact (card_divisors_eq_three_iff _).mp h
-      · exact absurd h (by decide)
-    · intro h
-      exact Or.inl ⟨rfl, (card_divisors_eq_three_iff _).mpr h⟩)
-
-theorem ldef_four_tau34 : LDef RTau34 {v : Fin 1 → ℕ | (v 0).divisors.card = 4} :=
-  LDef.ext (ldef_atom (LAtom.rel 1 0 0)) (fun v => by
-    show ((1 : Fin 2) = 0 ∧ (v 0).divisors.card = 3) ∨ ((1 : Fin 2) = 1 ∧ (v 0).divisors.card = 4)
-      ↔ (v 0).divisors.card = 4
-    constructor
-    · rintro (⟨h, -⟩ | ⟨-, h⟩)
-      · exact absurd h (by decide)
-      · exact h
-    · intro h
-      exact Or.inr ⟨rfl, h⟩)
-
-/-- **Linear equations with the tests `τ(x) = 3` and `τ(x) = 4` are undecidable**, given the prime
-pattern `Pattern`. No algorithm decides whether a finite system of formulas `x + y = z`,
-`x = c`, `τ(x) = 3`, `τ(x) = 4` has a solution in `ℕ`. -/
-theorem tau34_undecidable {c₁ c₂ c₃ K₁ K₂ : ℕ} (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃)
-    (hK₂ : 0 < K₂) (hP : Pattern c₁ c₂ c₃ K₁ K₂) : ¬ ComputablePred (LSolvable RTau34) :=
-  undecidable_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
-    (fun _ h => semiT_of_card_four h)
-    (fun _ _ hp hq hne => card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
 
 end TauDepthOne

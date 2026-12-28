@@ -13,9 +13,9 @@
   "pp_to_stdout": true,
   "pp_declars": [
     "TauDepthOne.GreenTaoCor",
-    "TauDepthOne.single_depth_one_tau_undecidable_of_greenTao",
-    "TauDepthOne.single_depth_one_tau_re_of_greenTao",
-    "TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao",
+    "TauDepthOne.single_depth_one_tau_undecidable",
+    "TauDepthOne.single_depth_one_tau_re",
+    "TauDepthOne.single_depth_one_tau_param_undecidable",
     "TauDepthOne.tau_solvable_re",
     "TauDepthOne.depth_one_tau_iff_re",
     "TauDepthOne.single_sigma_totient_undecidable_of_greenTao",

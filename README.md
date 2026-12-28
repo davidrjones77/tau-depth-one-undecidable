@@ -14,30 +14,31 @@ in which every Lᵢ, Mⱼ is an affine form in the unknowns (a linear form plus 
 coefficients. This means τ is
 applied only to τ-free terms (nesting depth one). The unknowns range over the natural numbers.
 
-**Theorem.** Assume the Green–Tao corollary on linear equations in primes (below). Then:
+**Theorem.**
 
 * **Undecidability.** No algorithm decides, for every such equation, whether it has a solution
-  (`TauDepthOne.single_depth_one_tau_undecidable_of_greenTao`).
+  (`TauDepthOne.single_depth_one_tau_undecidable`).
 * **Computably enumerable sets.** For every computably enumerable set S ⊆ ℕ there is one such equation e with
   n ∈ S exactly when e has a solution in which the first unknown equals n
-  (`TauDepthOne.single_depth_one_tau_re_of_greenTao`).
-  * The converse holds with no hypothesis: every equation in + and τ, of any depth, defines a computably enumerable
-    set (`TauDepthOne.tau_solvable_re`).
-  * So, under the hypothesis, the sets defined by these equations are exactly the computably enumerable sets
+  (`TauDepthOne.single_depth_one_tau_re`).
+  * Conversely, every equation in + and τ, of any depth, defines a computably enumerable set
+    (`TauDepthOne.tau_solvable_re`).
+  * So the sets defined by these equations are exactly the computably enumerable sets
     (`TauDepthOne.depth_one_tau_iff_re`).
 * **One fixed equation.** There is one such equation whose solvability, with the first unknown set to n, is not a
-  computable function of n (`TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao`).
+  computable function of n (`TauDepthOne.single_depth_one_tau_param_undecidable`).
 
-**The same for σ + φ.** All of the above holds with τ replaced by ψ(n) = σ(n) + φ(n), where σ is the sum of divisors
-and φ is Euler's function: `TauDepthOne.single_sigma_totient_undecidable_of_greenTao`,
+These are proved in Lean 4 with Mathlib with no hypotheses, no `sorry` and only the standard axioms (`propext`,
+`Classical.choice`, `Quot.sound`).
+
+**The same for σ + φ, assuming Green–Tao.** All of the above holds with τ replaced by ψ(n) = σ(n) + φ(n), where σ is
+the sum of divisors and φ is Euler's function: `TauDepthOne.single_sigma_totient_undecidable_of_greenTao`,
 `TauDepthOne.single_sigma_totient_re_of_greenTao`,
 `TauDepthOne.single_sigma_totient_param_undecidable_of_greenTao`, and, with no hypothesis,
-`TauDepthOne.sigma_totient_solvable_re`; hence `TauDepthOne.depth_one_sigma_totient_iff_re`.
+`TauDepthOne.sigma_totient_solvable_re`; hence `TauDepthOne.depth_one_sigma_totient_iff_re`. In Lean these take the
+Green–Tao corollary on linear equations in primes (below) as an explicit hypothesis.
 
-Everything is proved in Lean 4 with Mathlib, with no `sorry` and only the standard axioms (`propext`,
-`Classical.choice`, `Quot.sound`). The one hypothesis is stated explicitly as a Lean proposition.
-
-## The hypothesis
+## The hypothesis for σ + φ
 
 `TauDepthOne.GreenTaoCor` is Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*, Ann. of Math. 171 (2010),
 1753–1850, in the special case of cones cut out by finitely many strict linear inequalities. Finite complexity appears
@@ -52,21 +53,28 @@ The corollary was proved in that paper assuming two conjectures, both since prov
   nilsequences*, Ann. of Math. 175 (2012), 541–566.
 
 `GreenTaoCor` is not proved in Lean here. It has been checked against the published statement; the prime pattern the
-proof needs has 106 linear forms in 7 variables. Everything after the hypothesis is in Lean, including the derivation
-of that pattern (`TauDepthOne.pattern_of_greenTao`).
+proof for σ + φ needs has 106 linear forms in 7 variables. Everything after the hypothesis is in Lean, including the
+derivation of that pattern (`TauDepthOne.pattern_of_greenTao`). The theorems for τ do not use it.
 
 ## How the proof works
 
-The τ-tests used are bounded below, so any finite list of them merges into one equation by weighting
-(`TauDepthOne.wmerge_eq_iff`).
-* τ(n) = 3 holds exactly for squares of primes, and τ(n) = 4 for products of two distinct primes or cubes of primes.
-* An elementary *tie lemma* (`TauDepthOne.tie_sound`, no hypothesis) turns these tests into a sound squaring
-  formula.
-* The prime pattern supplies solutions, which gives completeness.
-* Multiplication follows, and undecidability then comes from the DPRM theorem (Hilbert's tenth problem).
+For τ:
+* τ(n) is odd exactly when n is a square, so τ(n) + 2z = 2D + 1 says that n is a positive square with at most 2D + 1
+  divisors (`TauDepthOne.test_iff`).
+* Fix a set C of B + 1 primes. If τ(r) ≤ B and Y + c² ± 2cr are such squares for every c ∈ C, then Y = r²: each c
+  selects a divisor of r, two of them select the same one, and it must be 1 (`TauDepthOne.graph_sound`). The second
+  difference of r², (r + 6x)², (r + 12x)² is 72x², which defines squaring (`TauDepthOne.square_iff`).
+* An elementary sieve with two cutoffs supplies, for every x, an r for which these conditions can be met, with B and D
+  independent of x (`TauDepthOne.Sieve.supply`). It needs only Chebyshev's bound, Bonferroni's inequalities and the
+  Chinese remainder theorem.
+* The tests are bounded below, so a finite list of them merges into one equation of depth one
+  (`TauDepthOne.combine_correct`). Multiplication follows, and undecidability then comes from the DPRM theorem
+  (Hilbert's tenth problem).
 
-For ψ = σ + φ the same construction runs on different tests: ψ(n) ≥ 2n, with ψ(n) = 2n + 1 exactly for squares of
-primes and ψ(n) = 2n + 2 exactly for products of two distinct primes (`TauDepthOne.psi_eq_one_iff`,
+For ψ = σ + φ the construction is different. The levels ψ(n) = 2n + 1 and ψ(n) = 2n + 2 single out the squares of
+primes and the products of two distinct primes, an elementary *tie lemma* (`TauDepthOne.tie_sound`) turns them into a
+sound squaring formula, and the prime pattern from Green–Tao supplies solutions. Here ψ(n) ≥ 2n, with
+ψ(n) = 2n + 1 exactly for squares of primes and ψ(n) = 2n + 2 exactly for products of two distinct primes (`TauDepthOne.psi_eq_one_iff`,
 `TauDepthOne.semi_of_psi`, `TauDepthOne.psi_mul_primes`); and ψ(4n) ≥ 2ψ(2n) + 1, with equality exactly at the powers
 of two (`TauDepthOne.psi_test_iff`).
 
@@ -103,7 +111,7 @@ lake env /path/to/lean4export/.lake/build/bin/lean4export TauDepthOne -- \
   ~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/nanoda_bin CheckNanoda.json
 ```
 
-On 28 December 2026 Nanoda checked all **19,678 declarations** of this export with no errors.
+On 28 December 2026 Nanoda checked all **22,447 declarations** of this export with no errors.
 
 ## Files
 
@@ -113,11 +121,19 @@ On 28 December 2026 Nanoda checked all **19,678 declarations** of this export wi
 | `TauDepthOne/DPRM/HilbertTenth.lean` | DPRM theorem, part 2: computably enumerable sets are Diophantine; Hilbert's tenth problem |
 | `TauDepthOne/Basic.lean` | Terms in `+` and one unary function, equations, depth, and their coding as data |
 | `TauDepthOne/FlatLanguages.lean` | Systems of atomic formulas; from a definition of multiplication to undecidability |
-| `TauDepthOne/Tie.lean` | The tie lemma and the squaring formula; the tests `τ = 3` and `τ = 4` |
-| `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the theorems in terms of the prime pattern |
-| `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems for `τ` |
+| `TauDepthOne/Tie.lean` | The tie lemma and the squaring formula from prime squares and semiprimes |
+| `TauDepthOne/Merge.lean` | Merging bounded-below tests into one depth-one equation; the equality gadget |
+| `TauDepthOne/GreenTao.lean` | `GreenTaoCor` and the derivation of the prime pattern |
 | `TauDepthOne/SigmaPhi.lean` | The tests for `σ + φ` and the main theorems for `σ + φ` |
 | `TauDepthOne/Converse.lean` | Every equation in `+` and a primitive recursive function (`τ`, `σ + φ`) defines a computably enumerable set |
+| `TauDepthOne/Sieve/Band.lean` | The band sieve: Chinese remainder counting, Bonferroni truncation, the survivor bound |
+| `TauDepthOne/Sieve/Bounds.lean` | Chebyshev's bound on a band, the model main term, truncation levels, error sizes |
+| `TauDepthOne/Sieve/Arith.lean` | Divisor counts through the number of prime factors; residues of shifts; lifts modulo prime powers |
+| `TauDepthOne/Sieve/Supply.lean` | The sieve at one scale and the supply lemma `TauDepthOne.Sieve.supply` |
+| `TauDepthOne/Squares.lean` | Squares with few divisors, the soundness of `Y = r²`, the squaring formula |
+| `TauDepthOne/SquareLanguage.lean` | The two levels of `τ` as a language; squaring defined in it |
+| `TauDepthOne/DeficitMerge.lean` | Merging conditions with bounded deficits into one equation |
+| `TauDepthOne/TauMain.lean` | One equation per system, and the main theorems for `τ` |
 | `CheckAxioms.lean`, `CheckNanoda.json` | Lean axiom report and the configuration of the independent check |
 | [`paper/tau-depth-one.pdf`](paper/tau-depth-one.pdf), [`paper/tau-depth-one.tex`](paper/tau-depth-one.tex) | The article and its LaTeX source |
 
@@ -130,7 +146,7 @@ depend on are included.
 
 * For *systems* of such equations (or formulas), existential definability of multiplication from + and τ is due to
   H. Pasten, *Arithmetic problems around the ABC conjecture and connections with logic* (PhD thesis, Queen's
-  University, 2014), Chapter 8, Corollary 197. That argument needs no Green–Tao.
+  University, 2014), Chapter 8, Corollary 197.
 * The results here concern a *single* equation of nesting depth one. A targeted search found no earlier treatment of
   single equations in + and τ, or in + and σ + φ; it was not exhaustive.
 * For single equations in + and the sum-of-divisors function σ, see
@@ -139,7 +155,7 @@ depend on are included.
 
 ## What is not claimed
 
-* A proof with no hypothesis: `GreenTaoCor` is assumed.
+* A Lean proof of the theorems for σ + φ without `GreenTaoCor`. (The theorems for τ assume nothing.)
 * Anything about equations in + and σ alone at nesting depth one, or about any particular equation.
 * Novelty or priority (see above).
 
@@ -152,5 +168,6 @@ license used by Mathlib. The article in `paper/` is licensed under CC BY 4.0
 ## Provenance
 
 The results, proofs and Lean formalization were developed with substantial assistance from AI systems, mainly Claude
-(Anthropic). David R. Jones, who has a background in software engineering, directed and checked the work and is
-responsible for its content.
+(Anthropic); the elementary proof for τ, which avoids Green–Tao, was first proposed by Codex (OpenAI, GPT-6.3 Astra).
+David R. Jones, who has a background in software engineering, directed and checked the work and is responsible for its
+content.

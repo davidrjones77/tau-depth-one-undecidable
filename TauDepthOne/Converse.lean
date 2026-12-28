@@ -11,10 +11,10 @@ Let `f` be a primitive recursive unary function. For **every** equation `e` betw
 from variables, numerals, `+` and `f` (nested freely), the set of `n` such that `e` has a solution
 in `ℕ` with variable `0` equal to `n` is computably enumerable (`TauDepthOne.solvable_re`, no
 hypothesis). This applies to `τ` (`TauDepthOne.tau_solvable_re`) and to `σ + φ`
-(`TauDepthOne.sigma_totient_solvable_re`). With the main theorems, given
-`TauDepthOne.GreenTaoCor`, the sets defined by one depth-one equation in `+` and `τ`, or in `+` and
-`σ + φ`, are exactly the computably enumerable sets (`TauDepthOne.depth_one_tau_iff_re`,
-`TauDepthOne.depth_one_sigma_totient_iff_re`).
+(`TauDepthOne.sigma_totient_solvable_re`). With the main theorems for `σ + φ`, given
+`TauDepthOne.GreenTaoCor`, the sets defined by one depth-one equation in `+` and `σ + φ` are
+exactly the computably enumerable sets (`TauDepthOne.depth_one_sigma_totient_iff_re`). For `τ`
+see `TauDepthOne.depth_one_tau_iff_re`.
 -/
 
 open ArithmeticFunction
@@ -207,17 +207,6 @@ theorem solvable_re {f : ℕ → ℕ} (hf : Primrec f) (e : Eqn ℕ) :
 theorem tau_solvable_re (e : Eqn ℕ) :
     REPred fun n : ℕ => ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w :=
   (solvable_re primrec_card_divisors e).of_eq fun n => by simp only [evalTau_eq]; rfl
-
-/-- **Exactly the computably enumerable sets**, given Green–Tao's Corollary 1.9: a set `p ⊆ ℕ` is
-computably enumerable if and only if it is defined by one equation of nesting depth at most one in
-`+` and `τ`, as the values of variable `0` over the solutions in `ℕ`. -/
-theorem depth_one_tau_iff_re (hGT : GreenTaoCor) (p : ℕ → Prop) :
-    REPred p ↔ ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
-      ∀ n : ℕ, p n ↔ ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w := by
-  constructor
-  · exact fun hp => single_depth_one_tau_re_of_greenTao hGT hp
-  · rintro ⟨e, -, -, h⟩
-    exact (tau_solvable_re e).of_eq fun n => (h n).symm
 
 /-- **Equations in `+` and `σ + φ` define computably enumerable sets** (any nesting depth). -/
 theorem sigma_totient_solvable_re (e : Eqn ℕ) :
