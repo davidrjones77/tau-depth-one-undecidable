@@ -111,7 +111,7 @@ lake env /path/to/lean4export/.lake/build/bin/lean4export TauDepthOne -- \
   ~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/nanoda_bin CheckNanoda.json
 ```
 
-On 28 December 2026 Nanoda checked all **19,678 declarations** of this export with no errors.
+On 28 December 2026 Nanoda checked all **22,447 declarations** of this export with no errors.
 
 ## Files
 
