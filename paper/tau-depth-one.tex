@@ -43,13 +43,13 @@ addition and $\tau$, with $\tau$ applied only to terms not containing $\tau$, ha
 Moreover, the sets of natural numbers defined by such equations, with one variable as a parameter, are exactly the
 computably enumerable sets. For finite systems of $(+,\tau)$-equations the corresponding results are due to Pasten;
 the point here is that one equation suffices, with $\tau$ not nested. We claim no novelty for any result in this
-article; any claim of novelty would need independent checking by peer review. Squares cannot be detected by a
-condition that merges into one equation of this kind, so we work with the squares of primes, $\tau(x)=3$, and the
-products of two primes, $\tau(x)=4$. The main ingredient is an elementary \emph{tie lemma}: a number with exactly four
+article; any claim of novelty would need independent checking by peer review. The parity test for squares does not
+fit the method we use to merge conditions into one equation, so we work with the squares of primes, $\tau(x)=3$, and
+the products of two distinct primes or cubes of primes, $\tau(x)=4$. The main ingredient is an elementary \emph{tie lemma}: a number with exactly four
 divisors is tied to the squares of its two prime factors by three pairs of squares. It yields a squaring formula
 whose soundness is elementary and whose completeness requires primes in a fixed linear pattern; we obtain that
 pattern from Corollary~1.9 of Green and Tao's \emph{Linear equations in primes}, which is unconditional by later work
-of Green, Tao and Ziegler. The proof, together with the DPRM theorem on which it rests, has been formalized in the
+of Green, Tao and Ziegler and of Green and Tao. The proof, together with the DPRM theorem on which it rests, has been formalized in the
 Lean~4 proof assistant, with the Green--Tao corollary as an explicit hypothesis.
 \end{abstract}
 
@@ -62,8 +62,9 @@ whether a polynomial equation has a solution in natural numbers. Replacing multi
 gives other natural decision problems. For finite systems of equations in addition and the number-of-divisors
 function $\tau$, or the sum-of-divisors function $\sigma$, undecidability is due to Pasten
 \cite[Ch.~8, Cor.~197]{Pas14}, who proved that multiplication is positive-existentially definable from these
-functions; an independent proof over $\N$ is given in \cite{Jon26}. Both proofs use the primes, $\tau(n)=2$, and the
-squares, detected by the parity of $\tau(n)$, and neither needs deep information about primes.
+functions; an independent proof over $\N$ is given in \cite{Jon26}. Both proofs use the primes and the (odd) squares,
+which for $\tau$ are detected by $\tau(n)=2$ and by the parity of $\tau(n)$, and neither needs deep information about
+primes.
 
 Hilbert asked about a single equation. For polynomials, a system $P_1=\dots=P_k=0$ is equivalent to
 $P_1^2+\dots+P_k^2=0$, but this step needs multiplication. For $\sigma$, a finite system can be combined into one
@@ -92,7 +93,8 @@ a parameter, are exactly the computably enumerable sets.
 Theorem~B is routine; Theorem~A is the content of the article. Its proof uses one deep input, a qualitative
 consequence of the Green--Tao theorem on linear equations in primes (Theorem~\ref{thm:gt}). Green and Tao \cite{GT10}
 proved it assuming two conjectures, the inverse conjecture for the Gowers norms and the M\"obius--nilsequences
-conjecture; these were later proved by Green, Tao and Ziegler \cite{GTZ12} and by Green and Tao \cite{GT12}.
+conjecture; these were later proved by Green and Tao \cite{GT08} (the inverse conjecture for the $U^3$ norm), by
+Green, Tao and Ziegler \cite{GTZ12} (for all higher norms) and by Green and Tao \cite{GT12}.
 
 \paragraph{Novelty.} We claim no novelty for any result in this article, and any claim that a result or proof here is
 new would need independent checking by peer review. For systems, Theorem~A is due to Pasten \cite{Pas14}. We know of
@@ -141,10 +143,10 @@ The second part follows by writing a polynomial equation with nonnegative coeffi
 for every partial sum and product.
 
 \begin{theorem}[Green--Tao {\cite[Corollary~1.9]{GT10}}; \cite{GT12,GTZ12}]\label{thm:gt}
-Let $\psi_i(n)=c_i+L_i\cdot n$ $(1\le i\le t)$ be affine-linear forms on $\Z^d$ with integer coefficients, whose linear
-parts $L_i$ are nonzero and pairwise linearly independent. Let $K\subseteq\R^d$ be an open convex cone. Suppose that
-for every prime $p$ there is $n\in\Z^d$ with $p\nmid\psi_i(n)$ for all $i$, and that there is $n\in K\cap\Z^d$ with
-$L_i\cdot n>0$ for all $i$. Then there are infinitely many $n\in K\cap\Z^d$ such that every $\psi_i(n)$ is prime.
+Let $\psi_i(n)=b_i+L_i\cdot n$ $(1\le i\le t)$ be affine-linear forms on $\Z^d$ with integer coefficients, whose linear
+parts $L_i$ are nonzero and pairwise linearly independent. Let $\Omega\subseteq\R^d$ be an open convex cone. Suppose that
+for every prime $p$ there is $n\in\Z^d$ with $p\nmid\psi_i(n)$ for all $i$, and that there is $n\in\Omega\cap\Z^d$ with
+$L_i\cdot n>0$ for all $i$. Then there are infinitely many $n\in\Omega\cap\Z^d$ such that every $\psi_i(n)$ is prime.
 \end{theorem}
 
 In \cite{GT10} the hypothesis on the linear parts is finite complexity, which by \cite[Lemma~1.6]{GT10} is equivalent
@@ -174,11 +176,12 @@ on $k$, such that under every assignment
 \end{lemma}
 
 \begin{proof}
-We merge from the last condition backwards. Suppose $(l_2,r_2),\dots,(l_k,r_k)$ have been merged into $L=R$, with a
-total weight $T$ such that $R\le L+4T$ under every assignment and $L=R$ exactly when these conditions hold. Put
-$W=20T+1$ and merge $(l_1,r_1)$ into $Wl_1+5L=Wr_1+5R$, with total weight $25T+1$; the invariant is preserved. If
-$l_1<r_1$, then $5(L-R)=W(r_1-l_1)$ with $1\le r_1-l_1\le4$, which is impossible since $W\equiv1\pmod5$. If
-$l_1>r_1$, then $W(l_1-r_1)\ge 20T+1>5(R-L)$. Hence $l_1=r_1$, and then $L=R$.
+We merge from the last condition backwards; the empty list is the equation $0=0$, with total weight $T=0$. Suppose
+$(l_2,r_2),\dots,(l_k,r_k)$ have been merged into $A=B$, with a total weight $T$ such that $B\le A+4T$ under every
+assignment and $A=B$ exactly when these conditions hold. Put $W=20T+1$ and merge $(l_1,r_1)$ into $Wl_1+5A=Wr_1+5B$,
+with total weight $25T+1$; the invariant is preserved. If $l_1<r_1$, then $5(A-B)=W(r_1-l_1)$ with
+$1\le r_1-l_1\le4$, which is impossible since $W\equiv1\pmod5$. If $l_1>r_1$, then $W(l_1-r_1)\ge 20T+1>5(B-A)$.
+Hence $l_1=r_1$, and then $A=B$.
 \end{proof}
 
 The merged equation has the same depth as the conditions. We use three kinds of bounded-below condition of depth at
@@ -248,9 +251,9 @@ $e_ie_i'=c_i$, and
 Put $\lambda=(c_3^2-c_2^2,\,c_1^2-c_3^2,\,c_2^2-c_1^2)$. Then $\sum\lambda_i=\sum\lambda_ic_i^2=0$, so
 $(\sum\lambda_ia_i)\gamma^2+(\sum\lambda_ib_i)\delta^2=0$. If the two coefficients were not both zero, both would be
 nonzero, and $\gamma^2$ would divide $|\sum\lambda_ib_i|\le3c_3^4$, which is impossible. So both vanish, and
-$a_i=\alpha+\alpha'c_i^2$, $b_i=\beta_0+\beta_1c_i^2$ for rational constants. Then
-$(\alpha+\alpha't)(\beta_0+\beta_1t)=t$ at the three values $t=c_i^2$, hence identically, so $\alpha\beta_0=0$,
-$\alpha'\beta_1=0$ and $\alpha\beta_1+\alpha'\beta_0=1$. Either $b_i=e^2$ is constant and $a_i=c_i^2/e^2$, which gives
+$a_i=\alpha+\alpha'c_i^2$, $b_i=\mu+\mu'c_i^2$ for rational constants. Then
+$(\alpha+\alpha't)(\mu+\mu't)=t$ at the three values $t=c_i^2$, hence identically, so $\alpha\mu=0$,
+$\alpha'\mu'=0$ and $\alpha\mu'+\alpha'\mu=1$. Either $b_i=e^2$ is constant and $a_i=c_i^2/e^2$, which gives
 $R=e^2\delta^2$ and $Y=\gamma^2/e^2$, or the same holds with $\gamma$ and $\delta$ exchanged. Since $Y$ is an integer and
 $e\mid c_i<\gamma$, we get $e=1$.
 \end{proof}
@@ -333,18 +336,21 @@ $K_1=10$ and $K_2=1$.
 \begin{proof}
 Fix $x$ and put $h_1=1$, $h_2=6x+1$, $h_3=6x+7$; each $h_b$ is congruent to $1$ modulo $6$. Take variables $\beta$ and
 $u_b,v_b$ for $b=1,2,3$, and the affine-linear forms $\beta$ and, for each block $b$ and each of its five numbers $r$,
-the forms $r$ and $c_i\beta\pm r$. These are $1+3\cdot5\cdot7=106$ forms in seven variables, and their linear parts are
-pairwise linearly independent. Let $K$ be the open cone
+the forms $r$ and $c_i\beta\pm r$. These are $1+3\cdot5\cdot7=106$ forms in seven variables. Their linear parts are
+pairwise linearly independent: forms from different blocks involve disjoint sets of the variables $u_b,v_b$; within a
+block the five numbers $r$ have pairwise non-proportional linear parts in $(u_b,v_b)$; and for a fixed $r$ the forms
+$r$ and $c_i\beta\pm r$ have coefficient pairs $(0,1)$ and $(c_i,\pm1)$ on $(\beta,r)$, which are pairwise
+non-proportional because the $c_i$ are distinct and positive. Let $\Omega$ be the open cone
 \[\beta>0,\qquad \beta<v_b<2\beta,\qquad 4\beta<u_b<5\beta\qquad(b=1,2,3).\]
-At the point $\beta=2$, $u_b=9$, $v_b=3$ of $K$ every linear part is positive.
+At the point $\beta=2$, $u_b=9$, $v_b=3$ of $\Omega$ every linear part is positive.
 
 \emph{Local conditions.} Let $p$ be a prime, and take $\beta\equiv1\pmod p$. For $p=2,3$ take $u_b\equiv v_b\equiv1$;
 since $h_b\equiv1\pmod6$, every form is then prime to $p$. For $5\le p\le23$ we have $c_i\equiv0$, so every form other
 than $\beta$ is $\equiv\pm r$; take $v_b\equiv1$, which leaves four residues of $u_b$ to avoid. For $p\ge29$, choose
 $v_b$ outside at most seven residues and then $u_b$ outside at most $28$.
 
-By Theorem~\ref{thm:gt} there are infinitely many points of $K\cap\Z^7$ at which all $106$ forms are prime, and hence
-such points with $\beta$ arbitrarily large. Take one with $\beta\ge2\max_bh_b$ and $\beta^2>K_2M$. In $K$ every number
+By Theorem~\ref{thm:gt} there are infinitely many points of $\Omega\cap\Z^7$ at which all $106$ forms are prime, and hence
+such points with $\beta$ arbitrarily large. Take one with $\beta\ge2\max_bh_b$ and $\beta^2>K_2M$. In $\Omega$ every number
 $r$ satisfies $\beta<r<5\beta+4\beta+2h_b\le10\beta$, so $r\ne\beta$, $r\le K_1\beta$, $\beta\le K_2r$ and $r<c_i\beta$.
 \end{proof}
 
@@ -384,11 +390,12 @@ Lean name & Content \\
 \midrule
 \lean{GreenTaoCor} & Theorem \ref{thm:gt} for polyhedral cones (hypothesis)\\
 \lean{DPRM.re\_dioph}, \lean{DPRM.hilbert\_tenth} & Theorem \ref{thm:dprm} (unary form)\\
-\lean{card\_divisors\_eq\_three\_iff}, \lean{semiT\_of\_card\_four} & Lemma \ref{lem:levels}\\
+\lean{card\_divisors\_eq\_two\_iff}, \lean{card\_divisors\_eq\_three\_iff}, \lean{semiT\_of\_card\_four}, \lean{card\_divisors\_mul\_primes} & Lemma \ref{lem:levels}\\
 \lean{wmerge\_eq\_iff} & Lemma \ref{lem:merge}\\
 \lean{tau\_two\_mul\_eq\_iff} & Lemma \ref{lem:pow2}\\
+\lean{eq\_of\_gadConds}, \lean{gadConds\_of\_eq} & Lemma \ref{lem:eqgadget}\\
 \lean{mergeEq\_iff}, \lean{depth\_mergeEq}, \lean{primrec\_mergeEq} & Proposition \ref{prop:single}\\
-\lean{tie\_lemma}, \lean{tie\_sound} & Lemma \ref{lem:tie}, Corollary \ref{cor:tie}\\
+\lean{tie\_lemma}, \lean{tie\_sound}, \lean{pair\_complete} & Lemma \ref{lem:tie}, Corollary \ref{cor:tie}\\
 \lean{block\_sound}, \lean{sqForm\_sound} & Lemma \ref{lem:block}, Theorem \ref{thm:sq}\\
 \lean{Pattern}, \lean{sqForm\_complete} & Definition \ref{def:pattern}, Proposition \ref{prop:sqcomplete}\\
 \lean{pattern\_of\_greenTao}, \lean{pattern\_P} & Proposition \ref{prop:pattern}\\
@@ -423,9 +430,10 @@ and the $L_i$ are affine forms in the variables with coefficients in $\N$?
 The proof of Theorem~A uses $\tau$ only through the levels $\tau=3$ and $\tau=4$ and the test for powers of two. For
 $\sigma$ the test for powers of two is available, $\sigma(2n)\ge2\sigma(n)+1$ \cite{Jon26}, but no fixed level of a
 bounded-below expression of depth one in $\sigma$ is known to single out the squares of primes: $\sigma(p^2)-p^2-1=p$
-is unbounded. For $\sigma+\varphi$, where $\varphi$ is Euler's function, the expression $\sigma(n)+\varphi(n)-2n$ is
-nonnegative, equals $1$ exactly at the squares of primes and $2$ exactly at the products of two distinct primes, and the
-same construction applies.
+is unbounded. For $\sigma+\varphi$, where $\varphi$ is Euler's function, the expression
+$E(n)=\sigma(n)+\varphi(n)-2n$ is nonnegative for $n\ge1$, equals $1$ exactly at the squares of primes and equals $2$
+exactly at the products of two distinct primes (an elementary verification, which we omit), so the same construction
+applies to single $(+,\sigma,\varphi)$-equations of depth one.
 
 \begin{question}
 Can the use of Theorem~\ref{thm:gt} be avoided? The forms in the proof of Proposition~\ref{prop:pattern} include eight
@@ -478,6 +486,11 @@ B.~Green and T.~Tao,
 \emph{Linear equations in primes},
 Ann. of Math. (2) \textbf{171} (2010), 1753--1850.
 
+\bibitem{GT08}
+B.~Green and T.~Tao,
+\emph{An inverse theorem for the Gowers $U^3(G)$ norm},
+Proc. Edinb. Math. Soc. (2) \textbf{51} (2008), 73--153.
+
 \bibitem{GT12}
 B.~Green and T.~Tao,
 \emph{The M\"obius function is strongly orthogonal to nilsequences},
@@ -491,7 +504,7 @@ Ann. of Math. (2) \textbf{176} (2012), 1231--1372.
 \bibitem{Jon26}
 D.~R.~Jones,
 \emph{Equations in addition and the sum-of-divisors function are undecidable},
-preprint (2026), \url{https://github.com/davidrjones77/plus-sigma-undecidable}.
+preprint, HexagonMath, \texttt{hexagon:2612.09752v1} (2026).
 
 \bibitem{Lean4}
 L.~de~Moura and S.~Ullrich,

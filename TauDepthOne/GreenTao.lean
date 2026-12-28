@@ -13,7 +13,8 @@ linear inequalities; such a cone is open and convex, so this is a special case o
 statement. Finite complexity is replaced by its characterization in Lemma 1.6 there, in the strong
 form that the linear parts are pairwise linearly independent. The corollary was proved assuming the
 inverse conjecture `GI(s)` and the Möbius–nilsequences conjecture `MN(s)`, which are now theorems
-(Green–Tao–Ziegler, Ann. of Math. 176 (2012); Green–Tao, Ann. of Math. 175 (2012)).
+(`GI(2)`: Green–Tao, Proc. Edinb. Math. Soc. 51 (2008); `GI(s)` in general: Green–Tao–Ziegler,
+Ann. of Math. 176 (2012); `MN(s)`: Green–Tao, Ann. of Math. 175 (2012)).
 `GreenTaoCor` is not proved here; it is an explicit hypothesis.
 
 `TauDepthOne.pattern_of_greenTao` derives the prime pattern `TauDepthOne.Pattern c₁ c₂ c₃ 10 1`

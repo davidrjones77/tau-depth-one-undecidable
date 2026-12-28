@@ -15,7 +15,6 @@ computably enumerable (`TauDepthOne.tau_solvable_re`, no hypothesis). With
 the computably enumerable sets (`TauDepthOne.depth_one_tau_iff_re`).
 -/
 
-
 namespace TauDepthOne
 
 /-! ## Primitive recursive divisor counting -/

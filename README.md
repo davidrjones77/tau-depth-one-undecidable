@@ -10,7 +10,8 @@ Let τ(n) be the number of divisors of n (with τ(0) = 0). Consider single equat
 
   a₁τ(L₁) + ⋯ + aₖτ(Lₖ) + L₀ = b₁τ(M₁) + ⋯ + bₘτ(Mₘ) + M₀
 
-in which every Lᵢ, Mⱼ is a linear form in the unknowns with non-negative integer coefficients. This means τ is
+in which every Lᵢ, Mⱼ is an affine form in the unknowns (a linear form plus a constant) with non-negative integer
+coefficients. This means τ is
 applied only to τ-free terms (nesting depth one). The unknowns range over the natural numbers.
 
 **Theorem.** Assume the Green–Tao corollary on linear equations in primes (below). Then:
@@ -37,7 +38,9 @@ Everything is proved in Lean 4 with Mathlib, with no `sorry` and only the standa
 in the form of their Lemma 1.6: the linear parts are pairwise linearly independent.
 
 The corollary was proved in that paper assuming two conjectures, both since proved:
-* the inverse conjecture GI(s), by B. Green, T. Tao and T. Ziegler, *An inverse theorem for the Gowers U^{s+1}[N]-norm*,
+* the inverse conjecture GI(s): classical for s = 1, by B. Green and T. Tao, *An inverse theorem for the Gowers U³(G)
+  norm*, Proc. Edinb. Math. Soc. 51 (2008), 73–153, for s = 2, and in general by B. Green, T. Tao and T. Ziegler,
+  *An inverse theorem for the Gowers U^{s+1}[N]-norm*,
   Ann. of Math. 176 (2012), 1231–1372;
 * the Möbius–nilsequences conjecture MN(s), by B. Green and T. Tao, *The Möbius function is strongly orthogonal to
   nilsequences*, Ann. of Math. 175 (2012), 541–566.
@@ -108,7 +111,7 @@ depend on are included.
 ## License
 
 The Lean code and the rest of this repository are licensed under the Apache License 2.0 ([LICENSE](LICENSE)), the
-license used by Mathlib. The article in `paper/` and the documentation in `docs/` are licensed under CC BY 4.0
+license used by Mathlib. The article in `paper/` is licensed under CC BY 4.0
 ([paper/LICENSE](paper/LICENSE)). Copyright 2026 David R. Jones.
 
 ## Provenance
