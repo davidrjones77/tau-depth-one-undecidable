@@ -482,7 +482,9 @@ and Isabelle \cite{AFP-DPRM}, and, in Lean~4 with Mathlib, by Freer \cite{Freer2
 
 \subsection*{Reproducibility}
 The repository pins Lean~4.34.1 and Mathlib at commit \texttt{d13f23b}. The README gives the build and verification
-commands; \lean{CheckAxioms.lean} prints the axioms of the ten main theorems.
+commands; \lean{CheckAxioms.lean} prints the axioms of the ten main theorems. Nanoda, an independent
+type checker, verified all 19,678 declarations in the export of these ten theorems and their dependencies, Mathlib
+included, with only the three axioms above permitted.
 
 \section{Open problems}\label{sec:open}
 

@@ -83,6 +83,28 @@ lake env lean CheckAxioms.lean
 `CheckAxioms.lean` prints the axioms of the ten main theorems; each is `[propext, Classical.choice, Quot.sound]`.
 The build has no warnings.
 
+### Independent check
+
+[Nanoda](https://github.com/ammkrn/nanoda_lib), a type checker written separately from Lean, rechecks the ten main
+theorems and everything they depend on, Mathlib included. Lean's exporter writes the declarations out and Nanoda checks
+them from scratch. `CheckNanoda.json` permits only the three axioms above and prints the statements of `GreenTaoCor`
+and the ten theorems.
+
+The Lean 4.34.1 toolchain ships neither tool. Build the exporter
+[lean4export](https://github.com/leanprover/lean4export) at tag `v4.34.0` with Lean 4.34.1 (set its
+`lean-toolchain` to `leanprover/lean4:v4.34.1`, then `lake build`). Nanoda's binary `nanoda_bin` ships with the Lean
+4.35.0 toolchain (`elan toolchain install leanprover/lean4:v4.35.0`) and reads the exporter's format 3.1.0. After
+building this repository, run in Bash:
+
+```bash
+set -o pipefail
+lake env /path/to/lean4export/.lake/build/bin/lean4export TauDepthOne -- \
+    $(awk '/^#print axioms /{print $3}' CheckAxioms.lean) |
+  ~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/nanoda_bin CheckNanoda.json
+```
+
+On 28 December 2026 Nanoda checked all **19,678 declarations** of this export with no errors.
+
 ## Files
 
 | File | Contents |
@@ -96,6 +118,7 @@ The build has no warnings.
 | `TauDepthOne/GreenTao.lean` | `GreenTaoCor`, the derivation of the prime pattern, and the main theorems for `τ` |
 | `TauDepthOne/SigmaPhi.lean` | The tests for `σ + φ` and the main theorems for `σ + φ` |
 | `TauDepthOne/Converse.lean` | Every equation in `+` and a primitive recursive function (`τ`, `σ + φ`) defines a computably enumerable set |
+| `CheckAxioms.lean`, `CheckNanoda.json` | Lean axiom report and the configuration of the independent check |
 | [`paper/tau-depth-one.pdf`](paper/tau-depth-one.pdf), [`paper/tau-depth-one.tex`](paper/tau-depth-one.tex) | The article and its LaTeX source |
 
 The Lean code was extracted from a larger research development. Only the declarations that the ten main theorems
