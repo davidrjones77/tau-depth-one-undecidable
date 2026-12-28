@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import TauDepthOne.Merge
 
 /-!
-# The prime pattern from the Green–Tao corollary, and the main theorems
+# The prime pattern from the Green–Tao corollary
 
 `TauDepthOne.GreenTaoCor` states Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*,
 Ann. of Math. 171 (2010), 1753–1850, for open cones cut out by finitely many strict homogeneous
@@ -19,12 +19,8 @@ Ann. of Math. 176 (2012); `MN(s)`: Green–Tao, Ann. of Math. 175 (2012)).
 
 `TauDepthOne.pattern_of_greenTao` derives the prime pattern `TauDepthOne.Pattern c₁ c₂ c₃ 10 1`
 from it, for any `10 ≤ c₁ < c₂ < c₃` divisible by every prime below 29, and
-`TauDepthOne.pattern_P` gives it for `c = (P, 2P, 3P)` with `P = 2·3·5·7·11·13·17·19·23`.
-
-Main theorems, assuming only `GreenTaoCor`:
-* `TauDepthOne.single_depth_one_tau_undecidable_of_greenTao`;
-* `TauDepthOne.single_depth_one_tau_re_of_greenTao`;
-* `TauDepthOne.single_depth_one_tau_param_undecidable_of_greenTao`.
+`TauDepthOne.pattern_P` gives it for `c = (P, 2P, 3P)` with `P = 2·3·5·7·11·13·17·19·23`. It is
+used for `σ + φ` (`TauDepthOne.SigmaPhi`); the theorems for `τ` do not use it.
 -/
 
 namespace TauDepthOne
@@ -547,33 +543,5 @@ theorem pattern_P (hGT : GreenTaoCor) :
       dvd_mul_of_dvd_right (primorial23_dvd p hp h29) _⟩)
 
 /-! ## The main theorems -/
-
-/-- **One equation in `+` and `τ` of nesting depth one is undecidable**, given the Green–Tao
-corollary `GreenTaoCor`. No computable predicate agrees with solvability in `ℕ` on the single
-equations `s = t` whose sides are built from variables, numerals, `+` and `τ`, with `τ` applied
-only to `τ`-free terms. -/
-theorem single_depth_one_tau_undecidable_of_greenTao (hGT : GreenTaoCor) (P : Eqn ℕ → Prop)
-    (hP : ∀ e : Eqn ℕ, e.lhs.depth ≤ 1 → e.rhs.depth ≤ 1 →
-      (P e ↔ ∃ w : ℕ → ℕ, e.lhs.evalTau w = e.rhs.evalTau w)) : ¬ ComputablePred P :=
-  single_depth_one_tau_undecidable (by norm_num [primorial23]) (by norm_num [primorial23])
-    (by norm_num [primorial23]) (by norm_num) (pattern_P hGT) P hP
-
-/-- **Every computably enumerable set is defined by one depth-one equation in `+` and `τ`**, with
-variable `0` as the parameter, given the Green–Tao corollary. -/
-theorem single_depth_one_tau_re_of_greenTao (hGT : GreenTaoCor) {p : ℕ → Prop} (hp : REPred p) :
-    ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
-      ∀ n : ℕ, p n ↔ ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w :=
-  single_depth_one_tau_re (by norm_num [primorial23]) (by norm_num [primorial23])
-    (by norm_num [primorial23]) (by norm_num) (pattern_P hGT) hp
-
-/-- **One fixed depth-one equation in `+` and `τ` with a parameter**, given the Green–Tao corollary:
-its solvability with variable `0` set to `n` is not a computable predicate of `n`. -/
-theorem single_depth_one_tau_param_undecidable_of_greenTao (hGT : GreenTaoCor) :
-    ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
-      ¬ ComputablePred fun n : ℕ =>
-        ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w :=
-  single_depth_one_tau_param_undecidable (by norm_num [primorial23])
-    (by norm_num [primorial23]) (by norm_num [primorial23]) (by norm_num)
-    (pattern_P hGT)
 
 end TauDepthOne

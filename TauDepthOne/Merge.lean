@@ -19,10 +19,10 @@ equality gadget) and two level tests. `TauDepthOne.mergeEq_iff` turns every fini
 linear equations and level tests into one equation in `+` and `f` of nesting depth at most one
 (`TauDepthOne.depth_mergeEq`), by a primitive recursive map (`TauDepthOne.primrec_mergeEq`).
 
-For `τ` (`TauDepthOne.tauKit`: `τ(2n) = τ(n) + 1` exactly at the powers of two, levels `τ = 3`
-and `τ = 4`) this gives the main theorems in terms of the prime pattern `TauDepthOne.Pattern`:
-`TauDepthOne.single_depth_one_tau_undecidable`, `TauDepthOne.single_depth_one_tau_re` and
-`TauDepthOne.single_depth_one_tau_param_undecidable`.
+Given a kit whose level tests define multiplication, the theorems in terms of the kit follow
+(`TauDepthOne.single_undecidable_of_kit` and its companions). The equality gadget of
+`TauDepthOne.tauKit` (`τ(2n) = τ(n) + 1` exactly at the powers of two) is also used for `τ` in
+`TauDepthOne.TauMain`.
 -/
 
 namespace TauDepthOne
@@ -602,13 +602,6 @@ theorem evalTau_eq (w : ℕ → ℕ) (t : Tm ℕ) : t.evalTau w = evalF tauKit.f
   | add a b iha ihb => simp only [Tm.evalTau, evalF, iha, ihb]
   | app a iha => simp only [Tm.evalTau, evalF, iha]; rfl
 
-theorem tauKit_levels (r : Fin 2) (n y : ℕ) : tauKit.f n = tauKit.VR r n ↔ RTau34 r n y := by
-  show n.divisors.card = (r : ℕ) + 3 ↔
-    (r = 0 ∧ n.divisors.card = 3) ∨ (r = 1 ∧ n.divisors.card = 4)
-  fin_cases r
-  · simp
-  · simp
-
 /-! ## A parameter -/
 
 /-- `mergeEq_iff` with variable `0` kept as a parameter. -/
@@ -675,53 +668,6 @@ theorem single_param_undecidable_of_kit {R : Rels 2} (K : Kit)
 section Pattern
 
 variable {c₁ c₂ c₃ K₁ K₂ : ℕ}
-
-/-- **One equation in `+` and `τ` of nesting depth one is undecidable**, given the prime pattern
-`Pattern`. No computable predicate agrees with solvability in `ℕ` on the single equations `s = t`
-whose sides are built from variables, numerals, `+` and `τ`, with `τ` applied only to `τ`-free
-terms. -/
-theorem single_depth_one_tau_undecidable (hc0 : 0 < c₁) (hc12 : c₁ < c₂)
-    (hc23 : c₂ < c₃) (hK₂ : 0 < K₂) (hPat : Pattern c₁ c₂ c₃ K₁ K₂) (P : Eqn ℕ → Prop)
-    (hP : ∀ e : Eqn ℕ, e.lhs.depth ≤ 1 → e.rhs.depth ≤ 1 →
-      (P e ↔ ∃ w : ℕ → ℕ, e.lhs.evalTau w = e.rhs.evalTau w)) : ¬ ComputablePred P :=
-  single_undecidable_of_kit tauKit tauKit_levels
-    (tau34_undecidable hc0 hc12 hc23 hK₂ hPat) P
-    (fun e h1 h2 => by
-      rw [hP e h1 h2]
-      simp only [evalTau_eq])
-
-/-- Multiplication is existentially definable from `+` and the tests `τ = 3`, `τ = 4`, given the
-prime pattern. -/
-theorem tau34_mulDef (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃) (hK₂ : 0 < K₂)
-    (hP : Pattern c₁ c₂ c₃ K₁ K₂) : LDef RTau34 {v : Fin 3 → ℕ | v 2 = v 0 * v 1} :=
-  mulDef_of_pattern c₁ c₂ c₃ K₁ K₂ ldef_psq_tau34 ldef_four_tau34
-    (fun _ h => semiT_of_card_four h)
-    (fun _ _ hp hq hne => card_divisors_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
-
-/-- **Every computably enumerable set is defined by one equation of depth one in `+` and `τ`**,
-given the prime pattern `Pattern`: `p n` holds exactly when the equation `e` has a solution in `ℕ`
-in which variable `0` has the value `n`. -/
-theorem single_depth_one_tau_re (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃) (hK₂ : 0 < K₂)
-    (hPat : Pattern c₁ c₂ c₃ K₁ K₂) {p : ℕ → Prop} (hp : REPred p) :
-    ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
-      ∀ n : ℕ, p n ↔ ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w := by
-  obtain ⟨e, h1, h2, h⟩ := single_re_of_kit tauKit tauKit_levels
-    (tau34_mulDef hc0 hc12 hc23 hK₂ hPat) hp
-  refine ⟨e, h1, h2, fun n => ?_⟩
-  rw [h n]
-  simp only [evalTau_eq]
-
-/-- **One fixed equation of depth one in `+` and `τ` with a parameter**, given the prime pattern:
-its solvability with variable `0` set to `n` is not a computable predicate of `n`. -/
-theorem single_depth_one_tau_param_undecidable (hc0 : 0 < c₁) (hc12 : c₁ < c₂) (hc23 : c₂ < c₃)
-    (hK₂ : 0 < K₂) (hPat : Pattern c₁ c₂ c₃ K₁ K₂) :
-    ∃ e : Eqn ℕ, e.lhs.depth ≤ 1 ∧ e.rhs.depth ≤ 1 ∧
-      ¬ ComputablePred fun n : ℕ =>
-        ∃ w : ℕ → ℕ, w 0 = n ∧ e.lhs.evalTau w = e.rhs.evalTau w := by
-  obtain ⟨e, h1, h2, h⟩ := single_param_undecidable_of_kit tauKit tauKit_levels
-    (tau34_mulDef hc0 hc12 hc23 hK₂ hPat)
-  refine ⟨e, h1, h2, fun hc => h (ComputablePred.of_eq hc (fun n => ?_))⟩
-  simp only [evalTau_eq]
 
 end Pattern
 
