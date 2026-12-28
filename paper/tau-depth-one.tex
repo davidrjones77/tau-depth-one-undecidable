@@ -3,10 +3,10 @@
 \usepackage{amssymb,mathtools}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{microtype}
+\usepackage[expansion=false]{microtype}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -466,6 +466,7 @@ Lean name & Content \\
 \caption{Main statements of the formalization.}\label{tab:lean}
 \end{table}
 
+\subsection*{The formal statement}
 The decision problem is stated as a property of equations given as data. Terms are coded by an explicit bijection
 with $\N$ (a variable $x$ has code $4x$, a constant $n$ has code $4n+1$, a sum has code $4\langle a,b\rangle+2$ and
 the unary function applied to a term has code $4a+3$, where $\langle\cdot,\cdot\rangle$ is Mathlib's pairing function), and an equation is a
@@ -474,9 +475,14 @@ solvability on the equations of depth at most one. The map of Proposition~\ref{p
 primitive recursive function. The statement \lean{GreenTaoCor} was checked against Corollary~1.9 and Lemma~1.6 of
 \cite{GT10}.
 
+\subsection*{The DPRM theorem}
 The formalization includes a proof of the DPRM theorem in its unary form, built on Carneiro's Lean proof that
 exponentiation is Diophantine \cite{Car18}. Complete formal proofs of DPRM had earlier been given in Coq \cite{LWF19}
 and Isabelle \cite{AFP-DPRM}, and, in Lean~4 with Mathlib, by Freer \cite{Freer26}.
+
+\subsection*{Reproducibility}
+The repository pins Lean~4.34.1 and Mathlib at commit \texttt{d13f23b}. The README gives the build and verification
+commands; \lean{CheckAxioms.lean} prints the axioms of the ten main theorems.
 
 \section{Open problems}\label{sec:open}
 
