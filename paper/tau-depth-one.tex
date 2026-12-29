@@ -41,23 +41,15 @@ primes, undecidability, Lean}
 \begin{document}
 
 \begin{abstract}
-Let $\tau(n)$ denote the number of positive divisors of $n$. We prove that there is no algorithm which decides
-whether a single equation $s=t$, where $s$ and $t$ are terms built from variables, natural-number constants,
-addition and $\tau$, with $\tau$ applied only to terms not containing $\tau$, has a solution in the natural numbers.
-Moreover, the sets of natural numbers defined by such equations, with one variable as a parameter, are exactly the
-computably enumerable sets. For finite systems of $(+,\tau)$-equations the corresponding results are due to Pasten;
-the point here is that one equation suffices, with $\tau$ not nested. We claim no novelty for any result in this
-article; any claim of novelty would need independent checking by peer review. Conditions whose deficit is bounded can
-be merged into one equation. The parity test for squares cannot, but its truncation, which accepts the squares with at
-most $2D+1$ divisors, can. If $Y+c^2\pm2cr$ are such squares for more primes $c$ than $r$ has divisors, then $Y=r^2$,
-and a second difference defines squaring. Its completeness needs, for every $x$, a number $r$ such that $r$, $r+6x$
-and $r+12x$, and their shifts by the primes $c$, have boundedly many prime factors; we prove this with an elementary
-sieve of Brun type. The same results hold for $\sigma+\varphi$, where $\sigma$ is the sum-of-divisors function and
-$\varphi$ is Euler's function, by a different squaring formula built on an elementary \emph{tie lemma}, whose
-completeness needs primes in a fixed linear pattern; we obtain that pattern from Corollary~1.9 of Green and Tao's
-\emph{Linear equations in primes}, which is unconditional by later work of Green, Tao and Ziegler and of Green and Tao.
-The proofs, together with the DPRM theorem on which they rest, have been formalized in the Lean~4 proof assistant:
-for $\tau$ with no hypotheses, and for $\sigma+\varphi$ with the Green--Tao corollary as an explicit hypothesis.
+Let $\tau$ be the number-of-divisors function. No algorithm decides whether a single equation built from
+addition, constants and nonnested applications of $\tau$ has a solution in the natural numbers.
+With one variable as a parameter, such equations define exactly the computably enumerable sets. We prove both results end to end
+in Lean~4. An elementary sieve supplies enough squares with bounded divisor count to define multiplication,
+and a weighted sum combines the tests into one equation.
+
+The same conclusions hold for $\sigma+\varphi$, where $\sigma$ sums the divisors and $\varphi$ is Euler's
+totient function. This proof uses a corollary of Green and Tao on linear equations in primes, stated as an
+explicit hypothesis in Lean.
 \end{abstract}
 
 \maketitle
@@ -97,17 +89,26 @@ computably enumerable. Hence the sets defined by single $(+,\tau)$-equations of 
 a parameter, are exactly the computably enumerable sets.
 \end{mainB}
 
-The results also hold for another function. Write $\psi(n)=\sigma(n)+\varphi(n)$, where $\sigma(n)$ is the sum of the
-divisors of $n$ and $\varphi$ is Euler's function, with $\sigma(0)=\varphi(0)=0$; $(+,\psi)$-terms and their depth are
-defined as for $\tau$.
+Theorem~A is the main result. Its proof uses the parity of $\tau$ to recognize squares. Can we find a
+similar test for the sum-of-divisors function $\sigma$? For a prime $p$, the difference $\sigma(p^2)-p^2=p+1$ grows with $p$. Adding Euler's totient function
+$\varphi$ cancels the term in $p$, since $\varphi(p^2)=p^2-p$. In fact, writing
+$\psi=\sigma+\varphi$, we have
+\[
+  \psi(n)-2n=1 \quad\Longleftrightarrow\quad n\text{ is the square of a prime}
+\]
+by Lemma~\ref{lem:psilevels}. This gives a fixed test for prime squares and leads to a second way to
+define multiplication. The depth-one question for $\sigma$ alone remains open.
+
+We take $\sigma(0)=\varphi(0)=0$ and define $(+,\psi)$-terms and their depth as for $\tau$.
 
 \begin{mainC}
 Theorems~A and~B hold with $\tau$ replaced by $\psi=\sigma+\varphi$.
 \end{mainC}
 
-Theorem~B is routine, and Theorem~A is the content of the article; its proof is elementary. Theorem~C is proved by a
-different construction, which uses one deep input, a qualitative consequence of the Green--Tao theorem on linear
-equations in primes (Theorem~\ref{thm:gt}). Green and Tao \cite{GT10} proved it assuming two conjectures, the inverse
+The elementary sieve in the proof of Theorem~A supplies integers with boundedly many prime factors.
+For Theorem~C we need simultaneous prime values of a fixed family of linear forms. We obtain them from
+a qualitative consequence of the Green--Tao theorem on linear equations in primes
+(Theorem~\ref{thm:gt}). Green and Tao \cite{GT10} proved it assuming two conjectures, the inverse
 conjecture for the Gowers norms and the M\"obius--nilsequences conjecture; these were later proved by Green and Tao
 \cite{GT08} (the inverse conjecture for the $U^3$ norm), by Green, Tao and Ziegler \cite{GTZ12} (for all higher
 norms) and by Green and Tao \cite{GT12}.
@@ -132,9 +133,11 @@ translates are sieved up to a power $X^{\delta}$ with $\delta$ independent of $C
 power of $X$.
 
 \subsection*{Formalization}
-Theorems A, B and C, and the DPRM theorem in the form used here, have been formalized in Lean~4 \cite{Lean4} with the
-Mathlib library \cite{Mathlib20}. Theorems~A and~B are formalized without hypotheses; for Theorem~C the Green--Tao
-corollary is an explicit hypothesis of the formal statements. See Section~\ref{sec:lean}.
+We prove Theorems~A and~B in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib20} without any additional
+hypotheses. The proofs include the elementary sieve and the form of the DPRM theorem used here.
+For Theorem~C, we likewise prove without additional hypotheses that every $(+,\psi)$-equation
+defines a computably enumerable set. For the converse and for undecidability, we take the Green--Tao
+corollary as an explicit hypothesis (Section~\ref{sec:lean}).
 
 \subsection*{Organization}
 Section~\ref{sec:prelim} fixes notation. Section~\ref{sec:merge} reduces Theorem~A to an existential definition of
