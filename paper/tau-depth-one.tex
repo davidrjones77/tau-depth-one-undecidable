@@ -199,6 +199,11 @@ $f>0$, then $Wf+(b+1)F\ge(b+1)T+1-(b+1)T=1$. If $f<0$, then $Wf+(b+1)F\equiv f\n
 $W\equiv1$ and $0<-f\le b$. Hence $Wf+(b+1)F=0$ exactly when $f=0$ and $F=0$.
 \end{proof}
 
+Lemma~\ref{lem:merge} also follows from Kannan's aggregation theorem \cite[Theorem~2.1]{Kan80}.
+For $k,b>0$, apply it to the system $z_i=b$ with coefficient matrix $I_k$.
+Substitute the nonnegative integers $z_i=l_i-r_i+b$ in the resulting weighted equation and cancel
+$b\sum_i W_i$ from both sides. For $b=0$ all weights can be taken equal to $1$.
+
 The merged equation has the same depth as the conditions. We use three kinds of condition of depth at most one.
 
 \begin{lemma}\label{lem:pow2}
@@ -210,7 +215,7 @@ Write $n=2^km$ with $m$ odd. Then $\tau(2n)-\tau(n)=(k+2)\tau(m)-(k+1)\tau(m)=\t
 equality exactly when $m=1$.
 \end{proof}
 
-\begin{lemma}\label{lem:eqgadget}
+\begin{lemma}[{\cite[Lemma~8.2]{Jon26}}]\label{lem:eqgadget}
 For $a,b\in\N$, $a=b$ if and only if there is $c\in\N$ such that $a+c+1$, $b+c+1$ and $(a+c+1)+(b+c+1)$ are powers
 of $2$.
 \end{lemma}
@@ -299,7 +304,11 @@ squares.
 There are a finite set $C$ of primes and $D\in\N$ such that, with $B=|C|-1$, the supply lemma holds for $(C,D)$.
 \end{theorem}
 
-The proof is an elementary sieve. For $t\ge1$ let $\mathcal B_t$ be the set of primes in
+We use the Brun--Hooley sieve in the form of Ford and Halberstam \cite[(4)--(5)]{FH00}.
+Their product inequality and truncation estimate give the weight $W$ in Proposition~\ref{prop:sieve}.
+The larger cutoff for the three main translates lets us fix $B$ before choosing $C$.
+
+For $t\ge1$ let $\mathcal B_t$ be the set of primes in
 $\bigl(2^{2^{t-1}},2^{2^t}\bigr]$, a \emph{band}. For a finite set $S$ of primes, weights $w_p\in[0,1]$ and $l\in\N$
 put
 \[P_l(S,w)=\sum_{\substack{T\subseteq S\\|T|\le l}}(-1)^{|T|}\prod_{p\in T}w_p,\qquad
@@ -466,6 +475,10 @@ set of numbers with exactly four divisors. The proof of Theorem~A does not carry
 parity of $\tau$ (see Section~\ref{sec:open}). Theorem~C is proved by a different squaring formula, built on the tie
 lemma of Section~\ref{sec:tie}.
 
+For distinct primes $p,q$, Hurt \cite{Hurt15} records the values $E(p^2)=1$ and $E(pq)=2$.
+We prove the converses below. The Lean proof uses Firoozbakht's identity \cite{Fir15}
+\[E(n)=\sum_{\substack{d\mid n\\d<n}}(d-\varphi(d))\qquad(n\ge1).\]
+
 \begin{lemma}\label{lem:psilevels}
 For every $n\in\N$, $E(n)\ge0$. Moreover $E(n)=1$ if and only if $n\in\PSq$, and $E(n)=2$ if and only if $n=pq$ for
 distinct primes $p,q$.
@@ -479,6 +492,8 @@ $n$ is squarefree, and $\varphi(n)=n\prod_i(1-1/p_i)$. Expanding the two product
 $E(n)\ge 2n\,e_2$, where $e_2$ is the second elementary symmetric function of the $1/p_i$; so
 $E(n)\ge 2n/(p_1p_2)\ge2$, with equality exactly when $n=p_1p_2$.
 \end{proof}
+
+Applying the power-of-two test of \cite[Lemma~8.1]{Jon26} at $2n$ lets us cancel the totient terms.
 
 \begin{lemma}\label{lem:psipow2}
 For every $n\ge1$, $\psi(4n)\ge2\psi(2n)+1$, with equality if and only if $n$ is a power of $2$.
@@ -790,6 +805,16 @@ M.~Davis, H.~Putnam and J.~Robinson,
 \emph{The decision problem for exponential Diophantine equations},
 Ann. of Math. (2) \textbf{74} (1961), 425--436.
 
+\bibitem{Fir15}
+F.~Firoozbakht,
+contribution to Puzzle~76 by J.~McCranie and C.~Rivera, \emph{Prime Puzzles} (January 2015),
+\url{https://primepuzzles.net/puzzles/puzz_076.htm}.
+
+\bibitem{FH00}
+K.~Ford and H.~Halberstam,
+\href{https://www.ford126.web.illinois.edu/wwwpapers/hooleysieve.pdf}{\emph{The Brun--Hooley sieve}},
+J. Number Theory \textbf{81} (2000), 335--350.
+
 \bibitem{Freer26}
 C.~Freer,
 \emph{Hilbert's tenth problem in Lean}, software, version 2.4.0 (2026),\\
@@ -815,10 +840,21 @@ B.~Green, T.~Tao and T.~Ziegler,
 \emph{An inverse theorem for the Gowers $U^{s+1}[N]$-norm},
 Ann. of Math. (2) \textbf{176} (2012), 1231--1372.
 
+\bibitem{Hurt15}
+W.~I.~Hurt,
+comment on sequence A065387, \emph{The On-Line Encyclopedia of Integer Sequences} (5 May 2015),
+\url{https://oeis.org/A065387}.
+
 \bibitem{Jon26}
 D.~R.~Jones,
 \emph{Equations in addition and the sum-of-divisors function are undecidable},
 preprint, HexagonMath, \texttt{hexagon:2612.09752v1} (2026).
+
+\bibitem{Kan80}
+R.~Kannan,
+\href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/1980/Archive/ERL-m-80-2.pdf}{\emph{Polynomial-time aggregation of integer programming problems}},
+Memorandum UCB/ERL M80/2, University of California, Berkeley (1980).
+Published in J. ACM \textbf{30} (1983), 133--145.
 
 \bibitem{Lean4}
 L.~de~Moura and S.~Ullrich,
