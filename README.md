@@ -59,10 +59,10 @@ derivation of that pattern (`TauDepthOne.pattern_of_greenTao`). The theorems for
 ## How the proof works
 
 For τ:
-* τ(n) is odd exactly when n is a square, so τ(n) + 2z = 2D + 1 says that n is a positive square with at most 2D + 1
-  divisors (`TauDepthOne.test_iff`).
-* Fix a set C of B + 1 primes. If τ(r) ≤ B and Y + c² ± 2cr are such squares for every c ∈ C, then Y = r²: each c
-  selects a divisor of r, two of them select the same one, and it must be 1 (`TauDepthOne.graph_sound`). The second
+* For n ≥ 1, τ(n) is odd exactly when n is a square. Since τ(0) = 0, the equation τ(n) + 2z = 2D + 1 has a solution
+  in z exactly when n is a positive square with at most 2D + 1 divisors (`TauDepthOne.test_iff`).
+* Fix a set C of B + 1 primes. If r ≥ 1, τ(r) ≤ B and Y + c² ± 2cr are such squares for every c ∈ C, then Y = r².
+  Each c selects a divisor of r. Two select the same divisor, which must be 1 (`TauDepthOne.graph_sound`). The second
   difference of r², (r + 6x)², (r + 12x)² is 72x², which defines squaring (`TauDepthOne.square_iff`).
 * An elementary sieve with two cutoffs supplies, for every x, an r for which these conditions can be met, with B and D
   independent of x (`TauDepthOne.Sieve.supply`). It needs only Chebyshev's bound, Bonferroni's inequalities and the
@@ -75,8 +75,8 @@ For ψ = σ + φ the construction is different. The levels ψ(n) = 2n + 1 and ψ
 primes and the products of two distinct primes, an elementary *tie lemma* (`TauDepthOne.tie_sound`) turns them into a
 sound squaring formula, and the prime pattern from Green–Tao supplies solutions. Here ψ(n) ≥ 2n, with
 ψ(n) = 2n + 1 exactly for squares of primes and ψ(n) = 2n + 2 exactly for products of two distinct primes (`TauDepthOne.psi_eq_one_iff`,
-`TauDepthOne.semi_of_psi`, `TauDepthOne.psi_mul_primes`); and ψ(4n) ≥ 2ψ(2n) + 1, with equality exactly at the powers
-of two (`TauDepthOne.psi_test_iff`).
+`TauDepthOne.semi_of_psi`, `TauDepthOne.psi_mul_primes`). For n ≥ 1, ψ(4n) ≥ 2ψ(2n) + 1, with equality exactly when
+n is a power of two (`TauDepthOne.psi_test_iff`).
 
 ## Building
 
@@ -144,9 +144,10 @@ depend on are included.
 
 > **No novelty is claimed.** Any claim that a result here is new would need independent checking.
 
-* For *systems* of such equations (or formulas), existential definability of multiplication from + and τ is due to
-  H. Pasten, *Arithmetic problems around the ABC conjecture and connections with logic* (PhD thesis, Queen's
-  University, 2014), Chapter 8, Corollary 197.
+* H. Pasten proved that multiplication over ℤ is positive-existentially definable from + and τ, with τ(n) = 0
+  for n ≤ 0 (*Arithmetic problems around the ABC conjecture and connections with logic*, PhD thesis, Queen's
+  University, 2014, Chapter 8, Corollary 197). The [companion paper](https://hexagonmath.org/pdf/2612.09752v1)
+  gives an independent proof over ℕ.
 * The results here concern a *single* equation of nesting depth one. A targeted search found no earlier treatment of
   single equations in + and τ, or in + and σ + φ; it was not exhaustive.
 * For single equations in + and the sum-of-divisors function σ, see

@@ -58,12 +58,11 @@ explicit hypothesis in Lean.
 
 By the work of Davis, Putnam, Robinson and Matiyasevich \cite{DPR61,Mat70,Davis73} there is no algorithm deciding
 whether a polynomial equation has a solution in natural numbers. Replacing multiplication by an arithmetic function
-gives other natural decision problems. For finite systems of equations in addition and the number-of-divisors
-function $\tau$, or the sum-of-divisors function $\sigma$, undecidability is due to Pasten
-\cite[Ch.~8, Cor.~197]{Pas14}, who proved that multiplication is positive-existentially definable from these
-functions; an independent proof over $\N$ is given in \cite{Jon26}. Both proofs use the primes and the (odd) squares,
-which for $\tau$ are detected by $\tau(n)=2$ and by the parity of $\tau(n)$, and neither needs deep information about
-primes.
+gives other natural decision problems. Pasten \cite[Ch.~8, Cor.~197]{Pas14} proved that multiplication over $\Z$
+is positive-existentially definable from addition and either the number-of-divisors function $\tau$ or the
+sum-of-divisors function $\sigma$, each extended by zero on nonpositive inputs. An independent proof over $\N$
+appears in \cite{Jon26}. This gives undecidability for finite systems of equations. Both proofs use primes and
+squares. For $n\ge1$, $\tau(n)=2$ detects primes and odd $\tau(n)$ detects squares.
 
 Hilbert asked about a single equation. For polynomials, a system $P_1=\dots=P_k=0$ is equivalent to
 $P_1^2+\dots+P_k^2=0$, but this step needs multiplication. For $\sigma$, a finite system can be combined into one
@@ -114,18 +113,19 @@ conjecture for the Gowers norms and the M\"obius--nilsequences conjecture; these
 norms) and by Green and Tao \cite{GT12}.
 
 \paragraph{Novelty.} We claim no novelty for any result in this article, and any claim that a result or proof here is
-new would need independent checking by peer review. For systems, Theorem~A is due to Pasten \cite{Pas14}. We know of
-no earlier treatment of single $(+,\tau)$-equations of depth one, but our search of the literature was targeted and
+new would need independent checking by peer review. We know of no earlier treatment of single
+$(+,\tau)$-equations of depth one, but our search of the literature was targeted and
 not exhaustive.
 
 \subsection*{Method}
 Finitely many conditions $l=r$ whose \emph{deficit} $r-l$ is bounded above under every assignment are equivalent to
 one weighted equation (Lemma~\ref{lem:merge}). A test $\tau(x)+y=b$, with a constant $b$ and a slack variable $y$, is
-of this kind, and so is a test for powers of two, $\tau(2n)=\tau(n)+1$, to which linear equations reduce. The parity
-test for squares is not: ``$\tau(x)$ is odd'' has an unbounded deficit. Its truncation $\tau(x)+2y=2D+1$, which
-accepts the squares with at most $2D+1$ divisors, is. Let $C$ be a set of more primes than $r$ has divisors. If
-$Y+c^2+2cr$ and $Y+c^2-2cr$ are squares for every $c\in C$, their square roots give a factorization of $cr$, two
-primes of $C$ select the same divisor $d$ of $r$, and then $d=1$ and $Y=r^2$ (Lemma~\ref{lem:graph}). The second
+of this kind. Linear equations reduce to the power-of-two test $\tau(2n)=\tau(n)+1$ for $n\ge1$.
+The parity test $\tau(x)=2m+1$ has unbounded deficit. Its truncation $\tau(x)+2y=2D+1$ has bounded deficit
+and accepts exactly the positive squares with at most $2D+1$ divisors. Let $r\ge1$ and let $C$ be a set of
+more than $\tau(r)$ primes. If $Y+c^2+2cr$ and $Y+c^2-2cr$ are positive squares for every $c\in C$, their
+square roots give a factorization of $cr$. Two primes of $C$ select the same divisor $d$ of $r$, and then
+$d=1$ and $Y=r^2$ (Lemma~\ref{lem:graph}). The second
 difference of $r^2$, $(r+6x)^2$ and $(r+12x)^2$ is $72x^2$, which defines squaring once, for every $x$, some $r$ makes
 $r$, $r+6x$ and $r+12x$ have at most $|C|-1$ divisors and their shifts $r+6jx\pm c$ boundedly many. This \emph{supply
 lemma} (Theorem~\ref{thm:supply}) is proved by an elementary sieve of Brun type with two cutoffs: the three main
@@ -738,9 +738,10 @@ and the $L_i$ are affine forms in the variables with coefficients in $\N$?
 \end{question}
 
 The proof of Theorem~A uses $\tau$ through a bounded-below test for powers of two, the bound $\tau(r)\le B$, and the
-parity of $\tau$, which detects the squares with few divisors at a fixed level. For $\sigma$ the test for powers of
-two is available, $\sigma(2n)\ge2\sigma(n)+1$ \cite{Jon26}, but we know no fixed level of a bounded-below expression of
-depth one in $\sigma$ that accepts enough squares: $\sigma(p^2)-p^2-1=p$ is unbounded. For $\sigma+\varphi$ the levels
+parity of $\tau$, which detects positive squares with few divisors at a fixed level. For $n\ge1$ we have
+$\sigma(2n)\ge2\sigma(n)+1$, with equality exactly at powers of two \cite{Jon26}. We know no fixed level of a
+bounded-below expression of depth one in $\sigma$ that accepts enough squares. In particular,
+$\sigma(p^2)-p^2-1=p$ is unbounded. For $\sigma+\varphi$ the levels
 of Lemma~\ref{lem:psilevels} give Theorem~C through the second construction.
 
 \begin{question}
