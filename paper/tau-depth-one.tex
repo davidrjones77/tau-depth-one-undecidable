@@ -68,7 +68,7 @@ Hilbert asked about a single equation. For polynomials, a system $P_1=\dots=P_k=
 $P_1^2+\dots+P_k^2=0$, but this step needs multiplication. For $\sigma$, a finite system can be combined into one
 equation in which $\sigma$ is nested twice \cite[Theorem~B]{Jon26}; whether the same is possible without nesting is
 asked in \cite[Question~10.1]{Jon26}, and that class contains the odd perfect number equation $\sigma(2y+1)=4y+2$.
-This article settles the corresponding question for $\tau$.
+We answer the analogous question for depth-one equations in $+$ and $\tau$.
 
 Throughout, $\tau(n)$ is the number of divisors of $n$ for $n\ge1$ and $\tau(0)=0$. A \emph{$(+,\tau)$-term} is built
 from variables and natural-number constants by $+$ and $\tau$. Its \emph{depth} is the largest number of nested
@@ -88,15 +88,15 @@ computably enumerable. Hence the sets defined by single $(+,\tau)$-equations of 
 a parameter, are exactly the computably enumerable sets.
 \end{mainB}
 
-Theorem~A is the main result. Its proof uses the parity of $\tau$ to recognize squares. Can we find a
-similar test for the sum-of-divisors function $\sigma$? For a prime $p$, the difference $\sigma(p^2)-p^2=p+1$ grows with $p$. Adding Euler's totient function
-$\varphi$ cancels the term in $p$, since $\varphi(p^2)=p^2-p$. In fact, writing
+Theorem~A is the main result. Its proof uses the parity of $\tau$ to recognize squares. For the
+sum-of-divisors function $\sigma$ we know no such test: for a prime $p$, the difference $\sigma(p^2)-p^2=p+1$ grows
+with $p$. Adding Euler's totient function $\varphi$ cancels the term in $p$, since $\varphi(p^2)=p^2-p$. Writing
 $\psi=\sigma+\varphi$, we have
 \[
   \psi(n)-2n=1 \quad\Longleftrightarrow\quad n\text{ is the square of a prime}
 \]
 by Lemma~\ref{lem:psilevels}. This gives a fixed test for prime squares and leads to a second way to
-define multiplication. The depth-one question for $\sigma$ alone remains open.
+define multiplication. The depth-one question for $\sigma$ alone remains open \cite[Question~10.1]{Jon26}.
 
 We take $\sigma(0)=\varphi(0)=0$ and define $(+,\psi)$-terms and their depth as for $\tau$.
 
@@ -105,17 +105,15 @@ Theorems~A and~B hold with $\tau$ replaced by $\psi=\sigma+\varphi$.
 \end{mainC}
 
 The elementary sieve in the proof of Theorem~A supplies integers with boundedly many prime factors.
-For Theorem~C we need simultaneous prime values of a fixed family of linear forms. We obtain them from
+For Theorem~C we need simultaneous prime values of a family of linear forms with fixed linear parts. We obtain them from
 a qualitative consequence of the Green--Tao theorem on linear equations in primes
-(Theorem~\ref{thm:gt}). Green and Tao \cite{GT10} proved it assuming two conjectures, the inverse
-conjecture for the Gowers norms and the M\"obius--nilsequences conjecture; these were later proved by Green and Tao
-\cite{GT08} (the inverse conjecture for the $U^3$ norm), by Green, Tao and Ziegler \cite{GTZ12} (for all higher
-norms) and by Green and Tao \cite{GT12}.
+(Theorem~\ref{thm:gt}). Green and Tao \cite{GT10} proved it for systems of complexity $s$ assuming the inverse
+conjecture for the Gowers $U^{s+1}$ norm and the M\"obius--nilsequences conjecture of step $s$. For $s\le2$ both were
+already known, the inverse conjecture for $U^3$ by \cite{GT08}. Green, Tao and Ziegler \cite{GTZ12} proved the inverse
+conjecture for every $s$, and Green and Tao \cite{GT12} the M\"obius--nilsequences conjecture.
 
-\paragraph{Novelty.} We claim no novelty for any result in this article, and any claim that a result or proof here is
-new would need independent checking by peer review. We know of no earlier treatment of single
-$(+,\tau)$-equations of depth one, but our search of the literature was targeted and
-not exhaustive.
+\paragraph{Novelty.} We claim no novelty for the results here. We know of no earlier treatment of single
+$(+,\tau)$-equations of depth one, but our search of the literature was targeted, not exhaustive.
 
 \subsection*{Method}
 Finitely many conditions $l=r$ whose \emph{deficit} $r-l$ is bounded above under every assignment are equivalent to
@@ -145,7 +143,8 @@ multiplication from linear equations and two tests with fixed constants. Section
 from these tests, assuming the supply lemma, which Section~\ref{sec:supply} proves. Section~\ref{sec:proofs} proves
 Theorems A and B. Sections~\ref{sec:psi}--\ref{sec:proofC} prove Theorem~C: Section~\ref{sec:psi} gives the tests for
 $\sigma+\varphi$ and states the Green--Tao corollary, Sections~\ref{sec:tie} and~\ref{sec:square} prove the tie lemma
-and build a squaring formula, Section~\ref{sec:gt} proves its completeness and Section~\ref{sec:proofC} concludes.
+and build a squaring formula, Section~\ref{sec:gt} proves the prime pattern its completeness needs, and
+Section~\ref{sec:proofC} concludes.
 Section~\ref{sec:lean} describes the formalization and Section~\ref{sec:open} lists open problems.
 
 \section{Preliminaries}\label{sec:prelim}
@@ -199,7 +198,7 @@ $f>0$, then $Wf+(b+1)F\ge(b+1)T+1-(b+1)T=1$. If $f<0$, then $Wf+(b+1)F\equiv f\n
 $W\equiv1$ and $0<-f\le b$. Hence $Wf+(b+1)F=0$ exactly when $f=0$ and $F=0$.
 \end{proof}
 
-Lemma~\ref{lem:merge} also follows from Kannan's aggregation theorem \cite[Theorem~2.1]{Kan80}.
+Lemma~\ref{lem:merge} also follows from Kannan's aggregation theorem (Theorem~2.1 of the memorandum \cite{Kan80}).
 For $k,b>0$, apply it to the system $z_i=b$ with coefficient matrix $I_k$.
 Substitute the nonnegative integers $z_i=l_i-r_i+b$ in the resulting weighted equation and cancel
 $b\sum_i W_i$ from both sides. For $b=0$ all weights can be taken equal to $1$.
@@ -325,17 +324,18 @@ intervals for $2^{t-1}\le m<2^t$, which gives at most $2^{t-1}$ terms, each less
 \end{proof}
 
 \begin{lemma}[Bonferroni]\label{lem:bonf}
-Let $l$ be even. Then
-\[\prod_{p\in S}(1-w_p)\le P_l(S,w)\le\prod_{p\in S}(1-w_p)+e_{l+1}(S,w),\qquad
-e_l(S,w)\le\frac1{l!}\Bigl(\sum_{p\in S}w_p\Bigr)^l.\]
+For every $l\in\N$,
+\[e_l(S,w)\le\frac1{l!}\Bigl(\sum_{p\in S}w_p\Bigr)^l,\]
+and if $l$ is even, then
+\[\prod_{p\in S}(1-w_p)\le P_l(S,w)\le\prod_{p\in S}(1-w_p)+e_{l+1}(S,w).\]
 \end{lemma}
 
 \begin{proof}
-The last inequality holds since every product of $l$ distinct weights occurs $l!$ times in the expansion of
-$(\sum w_p)^l$. The first two inequalities are between functions that are affine in each $w_p$, so it suffices to
+The first inequality holds since every product of $l$ distinct weights occurs $l!$ times in the expansion of
+$(\sum w_p)^l$. The other two are between functions that are affine in each $w_p$, so it suffices to
 check them when every $w_p$ is $0$ or $1$. If $t$ of the weights are $1$, the product is $[t=0]$, $e_{l+1}=\binom
 t{l+1}$, and $P_l=\sum_{i\le l}(-1)^i\binom ti$, which is $1$ if $t=0$ and $\binom{t-1}l$ if $t\ge1$. Since
-$\binom{t-1}l\le\binom t{l+1}$ for $t\ge1$, both inequalities hold.
+$\binom{t-1}l\le\binom t{l+1}$ for $t\ge1$, both hold.
 \end{proof}
 
 \begin{lemma}\label{lem:count}
@@ -429,8 +429,7 @@ $e^{24}12^{L_3+1}/(L_3+1)!\le\frac18$; fix one, and put $a=32(L_3+3)$ and $B=2^{
 $B+1$ primes, and put $k=3+6|C|$. Fix an even $L\ge8k$ with $e^{8k}(4k)^{L+1}/(L+1)!\le\frac18$, and put
 $J=32(L+3)$, $P=2k$, $L_0=k+1$ and
 \[D=3^{Pk+2^{a+J+1}}.\]
-The choice of $a$, and hence of $B$, does not depend on $C$; this is what allows $C$, and hence $k$, to be chosen
-after $B$.
+The choice of $a$, and hence of $B$, does not depend on $C$, so $C$, and hence $k$, can be chosen after $B$.
 
 Fix $x$. Let $H_0=\{0,6x,12x\}$ and $H=H_0\cup\{h\pm c:h\in H_0,\ c\in C\}$, so $|H|\le k<2^{L_0-1}$. For each prime
 $p\le P$ take $\rho_p$ from Lemma~\ref{lem:base}, let $Q=\prod_{p\le P}p^{L_0}$, and let $R_0$ consist of the residue
@@ -475,8 +474,10 @@ set of numbers with exactly four divisors. The proof of Theorem~A does not carry
 parity of $\tau$ (see Section~\ref{sec:open}). Theorem~C is proved by a different squaring formula, built on the tie
 lemma of Section~\ref{sec:tie}.
 
-For distinct primes $p,q$, Hurt \cite{Hurt15} records the values $E(p^2)=1$ and $E(pq)=2$.
-We prove the converses below. The Lean proof uses Firoozbakht's identity \cite{Fir15}
+The values $E(p^2)=1$ and $E(pq)=2$, for distinct primes $p,q$, appear in Puzzle~76 of \emph{Prime Puzzles}
+\cite{MR99} and in \cite{Hurt15}. The characterizations in Lemma~\ref{lem:psilevels} are stated in
+\cite{A051709}, by T.~D.~Noe (2002) for $E(n)\in\{0,2\}$ and by J.~Song (2021) for $E(n)=1$. We include a proof.
+The Lean proof uses Firoozbakht's identity \cite{Fir15}
 \[E(n)=\sum_{\substack{d\mid n\\d<n}}(d-\varphi(d))\qquad(n\ge1).\]
 
 \begin{lemma}\label{lem:psilevels}
@@ -515,7 +516,7 @@ and only if it extends to a solution of $e_S$.
 As for Proposition~\ref{prop:single}, with the conditions $\bigl(\psi(4N),2\psi(2N)+1\bigr)$ for the three numbers
 $N\ge1$ of each linear formula, which have deficit $0$ by Lemma~\ref{lem:psipow2}, and the conditions
 $\bigl(\psi(x),2x+1\bigr)$ and $\bigl(\psi(x),2x+2\bigr)$, which have deficit at most $2$ by
-Lemma~\ref{lem:psilevels}. Merge them by Lemma~\ref{lem:merge} with $b=2$.
+Lemma~\ref{lem:psilevels}. Merge them by Lemma~\ref{lem:merge} with $b=2$ (the formalization uses $b=4$).
 \end{proof}
 
 Completeness of the squaring formula of Section~\ref{sec:square} needs primes in a linear pattern, which we take from the following theorem.
@@ -524,7 +525,7 @@ Completeness of the squaring formula of Section~\ref{sec:square} needs primes in
 Let $f_i(n)=b_i+L_i\cdot n$ $(1\le i\le t)$ be affine-linear forms on $\Z^d$ with integer coefficients, whose linear
 parts $L_i$ are nonzero and pairwise linearly independent. Let $\mathcal K\subseteq\R^d$ be an open convex cone. Suppose that
 for every prime $p$ there is $n\in\Z^d$ with $p\nmid f_i(n)$ for all $i$, and that there is $n\in\mathcal K\cap\Z^d$ with
-$L_i\cdot n>0$ for all $i$. Then there are infinitely many $n\in\mathcal K\cap\Z^d$ such that every $f_i(n)$ is prime.
+$L_i\cdot n>0$ for all $i$. Then there are infinitely many $n\in\mathcal K\cap\Z^d$ such that every $f_i(n)$ is a positive prime.
 \end{theorem}
 
 In \cite{GT10} the hypothesis on the linear parts is finite complexity, which by \cite[Lemma~1.6]{GT10} is equivalent
@@ -574,7 +575,7 @@ is tied to its own square.
 \section{A squaring formula}\label{sec:square}
 
 A number $h$ is represented by $\hat H=h\beta$, where $\beta$ is the unknown prime of Corollary~\ref{cor:tie}, and
-squares are computed at level zero. A \emph{tie} is a triple $(N,R,Y)$ with $E(N)=2$, $R\le K_1N$, $Y\le K_2N$ and
+squares appear as the $R$-components of ties. A \emph{tie} is a triple $(N,R,Y)$ with $E(N)=2$, $R\le K_1N$, $Y\le K_2N$ and
 $E(U_i)=E(V_i)=1$ for $i=1,2,3$, as in Lemma~\ref{lem:tie}; by Lemma~\ref{lem:psilevels} it is existentially definable
 from linear equations and the tests $\psi(x)=2x+1$ and $\psi(x)=2x+2$.
 
@@ -671,14 +672,17 @@ $\gcd(i,n)=1$, so $\psi$ is primitive recursive and the proof of Theorem~B appli
 
 \section{Formalization}\label{sec:lean}
 
-Theorems A, B and C are formalized in Lean~4 (version 4.34.1) with Mathlib, in the repository
+Theorems A, B and C are formalized in Lean~4 (version 4.34.1) with Mathlib, in release \texttt{v1.0} of the
+repository
 \[\text{\url{https://github.com/davidrjones77/tau-depth-one-undecidable}}.\]
 Theorems~A and~B are proved with no hypotheses.
 Theorem~\ref{thm:gt} is not formalized: the development states it, for cones cut out by finitely many strict integer
-inequalities, as the proposition \lean{GreenTaoCor}, and Theorem~C is proved under this hypothesis. Apart from it the
+inequalities, as the proposition \lean{GreenTaoCor}. The first statement of Theorem~B for $\psi$ (every equation defines a
+computably enumerable set) is proved without it; the rest of Theorem~C is proved under this hypothesis. Apart from it the
 development contains no unproved statements, and every main theorem depends only on the three standard axioms of
 Lean's logic (propositional extensionality, the axiom of choice and quotient soundness). Table~\ref{tab:lean} lists
-the main statements; all are in the namespace \lean{TauDepthOne} except the DPRM theorem.
+the main statements; all are in the namespace \lean{TauDepthOne} except the DPRM theorem. The formal merges use
+larger deficit bounds than the text ($b=B+2D+5$ for $\tau$ and $b=4$ for $\psi$), which changes only the weights.
 
 \begin{table}[htbp]
 \centering
@@ -688,9 +692,10 @@ the main statements; all are in the namespace \lean{TauDepthOne} except the DPRM
 Lean name & Content \\
 \midrule
 \lean{DPRM.re\_dioph}, \lean{DPRM.hilbert\_tenth} & Theorem \ref{thm:dprm} (unary form)\\
+\lean{exists\_param\_re}, \lean{undecidable\_of\_mulDef} & Theorem \ref{thm:dprm}, second part\\
 \lean{odd\_card\_divisors\_iff}, \lean{test\_iff} & Lemmas \ref{lem:parity} and \ref{lem:test}\\
 \lean{combine\_correct}; \lean{wmerge\_eq\_iff} & Lemma \ref{lem:merge}; the case $b=4$, used for Theorem C\\
-\lean{tau\_two\_mul\_eq\_iff} & Lemma \ref{lem:pow2}\\
+\lean{tau\_two\_mul\_ge}, \lean{tau\_two\_mul\_eq\_iff} & Lemma \ref{lem:pow2}\\
 \lean{eq\_of\_gadConds}, \lean{gadConds\_of\_eq} & Lemma \ref{lem:eqgadget}\\
 \lean{row\_iff}, \lean{row\_depth}, \lean{primrec\_row} & Proposition \ref{prop:single}\\
 \lean{graph\_sound}, \lean{graph\_complete} & Lemma \ref{lem:graph}, good numbers\\
@@ -706,7 +711,7 @@ in~\eqref{eq:sieve}\\
 \lean{single\_depth\_one\_tau\_re} & Theorem A, computably enumerable sets\\
 \lean{single\_depth\_one\_tau\_param\_undecidable} & Theorem A, one fixed equation\\
 \lean{tau\_solvable\_re}, \lean{depth\_one\_tau\_iff\_re} & Theorem B\\
-\lean{psi\_ge}, \lean{psi\_eq\_one\_iff}, \lean{semi\_of\_psi}, \lean{psi\_mul\_primes} & Lemma \ref{lem:psilevels}\\
+\lean{psi\_eq}, \lean{psi\_ge}, \lean{psi\_eq\_one\_iff}, \lean{semi\_of\_psi}, \lean{psi\_mul\_primes} & Lemma \ref{lem:psilevels}\\
 \lean{psi\_test\_le}, \lean{psi\_test\_iff} & Lemma \ref{lem:psipow2}\\
 \lean{mergeEq\_iff}, \lean{depth\_mergeEq}, \lean{primrec\_mergeEq} & Proposition \ref{prop:psisingle}\\
 \lean{GreenTaoCor} & Theorem \ref{thm:gt} for polyhedral cones (hypothesis)\\
@@ -747,14 +752,14 @@ included, with only the three axioms above permitted.
 
 \section{Open problems}\label{sec:open}
 
-\begin{question}\label{q:sigma}
+\begin{question}[{\cite[Question~10.1]{Jon26}}]\label{q:sigma}
 Is solvability decidable for single equations $a_1\sigma(L_1)+\dots+a_k\sigma(L_k)=L_0$, where the $a_i$ are integers
 and the $L_i$ are affine forms in the variables with coefficients in $\N$?
 \end{question}
 
 The proof of Theorem~A uses $\tau$ through a bounded-below test for powers of two, the bound $\tau(r)\le B$, and the
 parity of $\tau$, which detects positive squares with few divisors at a fixed level. For $n\ge1$ we have
-$\sigma(2n)\ge2\sigma(n)+1$, with equality exactly at powers of two \cite{Jon26}. We know no fixed level of a
+$\sigma(2n)\ge2\sigma(n)+1$, with equality exactly at powers of two \cite[Lemma~8.1]{Jon26}. We know no fixed level of a
 bounded-below expression of depth one in $\sigma$ that accepts enough squares. In particular,
 $\sigma(p^2)-p^2-1=p$ is unbounded. For $\sigma+\varphi$ the levels
 of Lemma~\ref{lem:psilevels} give Theorem~C through the second construction.
@@ -865,7 +870,7 @@ in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}
 D.~Larchey-Wendling and Y.~Forster,
 \emph{Hilbert's tenth problem in Coq},
 in: 4th International Conference on Formal Structures for Computation and Deduction (FSCD 2019), LIPIcs \textbf{131}
-(2019).
+(2019), 27:1--27:20.
 
 \bibitem{Mat70}
 Yu.~V.~Matiyasevich,
@@ -876,6 +881,14 @@ Soviet Math. Dokl. \textbf{11} (1970), 354--358.
 The mathlib Community,
 \emph{The Lean mathematical library},
 in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+
+\bibitem{MR99}
+J.~McCranie and C.~Rivera,
+Puzzle~76, \emph{Prime Puzzles} (November 1999), \url{https://primepuzzles.net/puzzles/puzz_076.htm}.
+
+\bibitem{A051709}
+\emph{The On-Line Encyclopedia of Integer Sequences}, sequence A051709, $\sigma(n)+\varphi(n)-2n$,
+\url{https://oeis.org/A051709}.
 
 \bibitem{Pas14}
 H.~Pasten,

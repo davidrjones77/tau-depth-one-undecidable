@@ -108,8 +108,8 @@ theorem model_ge (S : Fin nb → Finset ℕ) (F : ℕ → Finset ℕ) (l m : Fin
     (hε : ∀ j, Real.exp (2 * (4 * m j)) * (4 * m j : ℝ) ^ (l j + 1) / (l j + 1).factorial ≤ ε j)
     (hεs : ∑ j, ε j ≤ 1 / 2) (hmk : ∀ j, m j ≤ k) :
     Real.exp (-(8 * k)) ^ nb / 2 ≤ ∏ j, trunc (l j) (S j) (density F) -
-      ∑ j, esym (l j + 1) (S j) (density F) * ∏ i ∈ univ.erase j, trunc (l i) (S i) (density F) :=
-          by
+      ∑ j, esym (l j + 1) (S j) (density F) *
+        ∏ i ∈ univ.erase j, trunc (l i) (S i) (density F) := by
   have hu0 : ∀ j, ∀ p ∈ S j, 0 ≤ density F p := fun j p hp => by unfold density; positivity
   have hum : ∀ j, ∀ p ∈ S j, density F p ≤ m j * (1 / p) := by
     intro j p hp
@@ -143,8 +143,8 @@ theorem model_ge (S : Fin nb → Finset ℕ) (F : ℕ → Finset ℕ) (l m : Fin
     ⟨(Real.exp_pos _).trans_le (hVlow j),
       (trunc_bonferroni (S j) (density F) (hu0 j) (fun p hp => (hu12 j p hp).trans (by norm_num))
           (l j)).1 (hl j)⟩
-  have he : ∀ j, 0 ≤ esym (l j + 1) (S j) (density F) ∧ esym (l j + 1) (S j) (density F) ≤ ε j * V
-      j := by
+  have he : ∀ j, 0 ≤ esym (l j + 1) (S j) (density F) ∧
+      esym (l j + 1) (S j) (density F) ≤ ε j * V j := by
     intro j
     refine ⟨esym_nonneg (hu0 j) _, ?_⟩
     have hsj : 0 ≤ ∑ p ∈ S j, density F p := sum_nonneg (hu0 j)
@@ -393,8 +393,8 @@ theorem exists_sifted {M : ℕ} (hM : 0 < M) {R₀ : Finset ℕ} (hR₀ : R₀ �
   -- the size condition
   have hcond : (nb + 1) * (R₀.card * ∏ j, ∑ T ∈ fam S l j, ∏ p ∈ T, ((F p).card : ℝ)) <
       X * (R₀.card / M) * (∏ j, trunc (l j) (S j) (density F) -
-        ∑ j, esym (l j + 1) (S j) (density F) * ∏ i ∈ univ.erase j, trunc (l i) (S i) (density F))
-            := by
+        ∑ j, esym (l j + 1) (S j) (density F) *
+          ∏ i ∈ univ.erase j, trunc (l i) (S i) (density F)) := by
     set Q : ℝ := 2 ^ 2 ^ (n - 1)
     set E : ℝ := Real.exp (8 * k) ^ nb
     have hQ : 0 < Q := by positivity
@@ -596,8 +596,8 @@ theorem good_of_sifted {C : Finset ℕ} {x r n nb N P L₀ : ℕ} (hX : 2 ^ 2 ^ 
 
 /-- **The supply lemma.** There are a finite set `C` of `B + 1` primes and a bound `D` such that for
 every `x` some `r` makes `r`, `r + 6x` and `r + 12x` good. -/
-theorem supply : ∃ (C : Finset ℕ) (B D : ℕ), C.card = B + 1 ∧ (∀ c ∈ C, c.Prime) ∧ SieveInput C D
-    := by
+theorem supply :
+    ∃ (C : Finset ℕ) (B D : ℕ), C.card = B + 1 ∧ (∀ c ∈ C, c.Prime) ∧ SieveInput C D := by
   obtain ⟨L₃, hL₃e, hL₃2, hL₃⟩ := exists_level 12 (by norm_num)
   obtain ⟨a, ha_def⟩ : ∃ a, a = 32 * (L₃ + 3) := ⟨_, rfl⟩
   have ha : 32 * (L₃ + 3) ≤ 2 ^ a := ha_def ▸ Nat.lt_two_pow_self.le
@@ -633,8 +633,8 @@ theorem supply : ∃ (C : Finset ℕ) (B D : ℕ), C.card = B + 1 ∧ (∀ c ∈
     (Real.exp (8 * k)) (Real.exp_pos _).le
   obtain ⟨V₀, hV₀⟩ : ∃ V₀, V₀ = 12 * x + ∑ c ∈ C, c + 4 := ⟨_, rfl⟩
   obtain ⟨N, hN_def⟩ : ∃ N, N = max N₀ V₀ := ⟨_, rfl⟩
-  have hnum : 2 * M * ((J + N : ℕ) + 1 : ℝ) * Real.exp (8 * k) ^ (J + N) < 2 ^ 2 ^ (a + J + N - 1)
-      := by
+  have hnum :
+      2 * M * ((J + N : ℕ) + 1 : ℝ) * Real.exp (8 * k) ^ (J + N) < 2 ^ 2 ^ (a + J + N - 1) := by
     have h1 := hN₀ N (hN_def ▸ le_max_left _ _)
     have hE : 0 < Real.exp (8 * k) := Real.exp_pos _
     have hJN : ((J + N : ℕ) + 1 : ℝ) ≤ (J + 1) * (N + 1) := by

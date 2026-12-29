@@ -10,8 +10,8 @@ import TauDepthOne.Merge
 `TauDepthOne.GreenTaoCor` states Corollary 1.9 of B. Green and T. Tao, *Linear equations in primes*,
 Ann. of Math. 171 (2010), 1753–1850, for open cones cut out by finitely many strict homogeneous
 linear inequalities; such a cone is open and convex, so this is a special case of the published
-statement. Finite complexity is replaced by its characterization in Lemma 1.6 there, in the strong
-form that the linear parts are pairwise linearly independent. The corollary was proved assuming the
+statement. Finite complexity is replaced by its characterization in Lemma 1.6 there, equivalently,
+that the linear parts are pairwise linearly independent. The corollary was proved assuming the
 inverse conjecture `GI(s)` and the Möbius–nilsequences conjecture `MN(s)`, which are now theorems
 (`GI(2)`: Green–Tao, Proc. Edinb. Math. Soc. 51 (2008); `GI(s)` in general: Green–Tao–Ziegler,
 Ann. of Math. 176 (2012); `MN(s)`: Green–Tao, Ann. of Math. 175 (2012)).
@@ -541,7 +541,5 @@ theorem pattern_P (hGT : GreenTaoCor) :
     (by norm_num [primorial23])
     (fun p hp h29 => ⟨primorial23_dvd p hp h29, dvd_mul_of_dvd_right (primorial23_dvd p hp h29) _,
       dvd_mul_of_dvd_right (primorial23_dvd p hp h29) _⟩)
-
-/-! ## The main theorems -/
 
 end TauDepthOne

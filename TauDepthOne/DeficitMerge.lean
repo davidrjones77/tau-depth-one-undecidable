@@ -33,8 +33,8 @@ def combine (b : ℕ) (cs : List Pair) : Accum :=
 theorem step_correct {b T l r L R : ℕ} (hc : r ≤ l + b) (ht : R ≤ L + T) :
     ((b + 1) * T + 1) * r + (b + 1) * R ≤ ((b + 1) * T + 1) * l + (b + 1) * L +
         ((b + 1) ^ 2 * T + b) ∧
-    (((b + 1) * T + 1) * l + (b + 1) * L = ((b + 1) * T + 1) * r + (b + 1) * R ↔ l = r ∧ L = R) :=
-        by
+    (((b + 1) * T + 1) * l + (b + 1) * L = ((b + 1) * T + 1) * r + (b + 1) * R ↔
+      l = r ∧ L = R) := by
   constructor
   · exact (Nat.add_le_add (Nat.mul_le_mul_left ((b + 1) * T + 1) hc)
       (Nat.mul_le_mul_left (b + 1) ht)).trans (le_of_eq (by ring))

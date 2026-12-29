@@ -10,7 +10,7 @@ import TauDepthOne.SigmaPhi
 Let `f` be a primitive recursive unary function. For **every** equation `e` between terms built
 from variables, numerals, `+` and `f` (nested freely), the set of `n` such that `e` has a solution
 in `ℕ` with variable `0` equal to `n` is computably enumerable (`TauDepthOne.solvable_re`, no
-hypothesis). This applies to `τ` (`TauDepthOne.tau_solvable_re`) and to `σ + φ`
+hypothesis beyond `Primrec f`). This applies to `τ` (`TauDepthOne.tau_solvable_re`) and to `σ + φ`
 (`TauDepthOne.sigma_totient_solvable_re`). With the main theorems for `σ + φ`, given
 `TauDepthOne.GreenTaoCor`, the sets defined by one depth-one equation in `+` and `σ + φ` are
 exactly the computably enumerable sets (`TauDepthOne.depth_one_sigma_totient_iff_re`). For `τ`

@@ -231,8 +231,8 @@ theorem card_powerset_le_le (S : Finset ℕ) (L : ℕ) :
 `z ≥ 2` and `|F p| ≤ p`. -/
 theorem sum_fam_le (S : Finset ℕ) (F : ℕ → Finset ℕ) {z L : ℕ} (hz : 2 ≤ z)
     (hS : ∀ p ∈ S, 1 ≤ p ∧ p ≤ z) (hF : ∀ p ∈ S, (F p).card ≤ p) :
-    ∑ T ∈ (S.powerset).filter (fun T => T.card ≤ L), ∏ p ∈ T, ((F p).card : ℝ) ≤ (z : ℝ) ^ (3 * L)
-        := by
+    ∑ T ∈ (S.powerset).filter (fun T => T.card ≤ L), ∏ p ∈ T, ((F p).card : ℝ) ≤
+      (z : ℝ) ^ (3 * L) := by
   have hcard : S.card ≤ z := by
     calc S.card ≤ (Icc 1 z).card := card_le_card fun p hp => by
           rw [mem_Icc]; exact hS p hp

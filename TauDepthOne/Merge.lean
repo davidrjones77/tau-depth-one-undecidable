@@ -10,9 +10,9 @@ import TauDepthOne.Tie
 A condition `l = r` between terms is *bounded below* when `r ≤ l + 4` under every assignment.
 Finitely many bounded-below conditions are equivalent to one equation: with weights
 `W = 20 T + 1` (where `T` is the total weight of the conditions after it), a weighted sum of the
-differences vanishes only if every difference vanishes (`TauDepthOne.wmerge_eq_iff`). Modulo 5
-the first difference is divisible by 5, so it is not in `{-4, …, -1}`; if it is positive, the sum
-is positive.
+differences vanishes only if every difference vanishes (`TauDepthOne.wmerge_eq_iff`). If the sum
+vanishes then, since `W ≡ 1 (mod 5)`, the first difference is divisible by 5, so it is not in
+`{-4, …, -1}`; and if it is positive, the sum is positive.
 
 A `Kit` packages what a unary function `f` must provide: a one-sided test for powers of two (for an
 equality gadget) and two level tests. `TauDepthOne.mergeEq_iff` turns every finite system of
@@ -572,8 +572,8 @@ theorem single_undecidable_of_kit {R : Rels 2} (K : Kit)
 
 /-! ## The divisor function -/
 
-/-- The kit of the divisor function: `τ(2n) = τ(n) + 1` tests powers of two; the levels are
-`τ = 3` and `τ = 4`. -/
+/-- The kit of the divisor function. The main theorems use only its power-of-two test
+`τ(2n) = τ(n) + 1` (in `TauDepthOne.TauMain`), not its level fields. -/
 def tauKit : Kit where
   f := fun n => n.divisors.card
   tL := fun t => Tm.app (Tm.add t t)
@@ -662,13 +662,5 @@ theorem single_param_undecidable_of_kit {R : Rels 2} (K : Kit)
   obtain ⟨F, hF⟩ := exists_param_undecidable hMul
   exact ⟨mergeEq K F, (depth_mergeEq K F).1, (depth_mergeEq K F).2,
     fun hc => hF (ComputablePred.of_eq hc (fun n => (mergeEq_iff_param hV F n).symm))⟩
-
-/-! ## The main theorems, in terms of the prime pattern -/
-
-section Pattern
-
-variable {c₁ c₂ c₃ K₁ K₂ : ℕ}
-
-end Pattern
 
 end TauDepthOne

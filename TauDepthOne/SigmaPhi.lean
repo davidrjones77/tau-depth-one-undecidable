@@ -15,8 +15,9 @@ divisors `d` of `n` (`TauDepthOne.psi_eq`), so `ψ(n) ≥ 2n` and
   (`TauDepthOne.semi_of_psi`, `TauDepthOne.psi_mul_primes`).
 
 For `n ≥ 1`, `2ψ(2n) + 1 ≤ ψ(4n)`, with equality exactly when `n` is a power of two
-(`TauDepthOne.psi_test_le`, `TauDepthOne.psi_test_iff`). So `ψ` provides the same tests as `τ`,
-and the construction for `τ` applies unchanged. Main theorems, assuming only `GreenTaoCor`:
+(`TauDepthOne.psi_test_le`, `TauDepthOne.psi_test_iff`). With the tie lemma and the prime pattern
+derived from `GreenTaoCor`, these tests define multiplication. Main theorems, assuming only
+`GreenTaoCor`:
 
 * `TauDepthOne.single_sigma_totient_undecidable_of_greenTao`;
 * `TauDepthOne.single_sigma_totient_re_of_greenTao`;
@@ -352,7 +353,7 @@ theorem psi_levels_undecidable {c₁ c₂ c₃ K₁ K₂ : ℕ} (hc0 : 0 < c₁)
     (fun _ h => Or.inl (semi_of_psi h))
     (fun _ _ hp hq hne => psi_mul_primes hp hq hne) hc0 hc12 hc23 hK₂ hP
 
-/-- **One equation in `+`, `σ` and `φ` of nesting depth one is undecidable**, given the prime
+/-- **One equation in `+` and `σ + φ` of nesting depth one is undecidable**, given the prime
 pattern `Pattern`. No computable predicate agrees with solvability in `ℕ` on the single equations
 `s = t` in which `s`, `t` are built from variables, numerals, `+` and `ψ(n) = σ(n) + φ(n)` and `ψ`
 is applied only to `ψ`-free terms. (`evalF f w t` evaluates the term `t` with the unary
@@ -394,7 +395,7 @@ theorem single_depth_one_sigma_totient_re (hc0 : 0 < c₁) (hc12 : c₁ < c₂) 
   single_re_of_kit psiKit psiKit_levels
     (psi_mulDef hc0 hc12 hc23 hK₂ hPat) hp
 
-/-- **One fixed equation of depth one in `+`, `σ` and `φ` with a parameter**, given the prime
+/-- **One fixed equation of depth one in `+` and `σ + φ` with a parameter**, given the prime
 pattern: its solvability with variable `0` set to `n` is not a computable predicate of `n`. -/
 theorem single_depth_one_sigma_totient_param_undecidable (hc0 : 0 < c₁) (hc12 : c₁ < c₂)
     (hc23 : c₂ < c₃) (hK₂ : 0 < K₂) (hPat : Pattern c₁ c₂ c₃ K₁ K₂) :

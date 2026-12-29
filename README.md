@@ -111,7 +111,7 @@ lake env /path/to/lean4export/.lake/build/bin/lean4export TauDepthOne -- \
   ~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/nanoda_bin CheckNanoda.json
 ```
 
-On 28 December 2026 Nanoda checked all **22,447 declarations** of this export with no errors.
+On 29 December 2026 Nanoda checked all **22,447 declarations** of this export with no errors.
 
 ## Files
 
@@ -156,7 +156,9 @@ depend on are included.
 
 ## What is not claimed
 
-* A Lean proof of the theorems for σ + φ without `GreenTaoCor`. (The theorems for τ assume nothing.)
+* A Lean proof without `GreenTaoCor` of the undecidability theorems for σ + φ or of
+  `depth_one_sigma_totient_iff_re`. (`sigma_totient_solvable_re` needs no hypothesis, and the theorems for τ assume
+  nothing.)
 * Anything about equations in + and σ alone at nesting depth one, or about any particular equation.
 * Novelty or priority (see above).
 

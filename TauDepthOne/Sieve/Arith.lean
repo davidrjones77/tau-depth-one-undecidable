@@ -191,8 +191,8 @@ theorem le_of_mem_band {t p : ℕ} (hp : p ∈ band t) : 1 ≤ p ∧ p ≤ 2 ^ 2
 avoids divisibility by `p^L` of every shift in `H`, when `|H| < p^(L-1)`. -/
 theorem exists_lift {p L : ℕ} (hp : p.Prime) (hL : 1 ≤ L) {Hm H : Finset ℤ} {ρ₀ : ℕ} (hρ₀ : ρ₀ < p)
     (h0 : ∀ h ∈ Hm, ¬ (p : ℤ) ∣ (ρ₀ : ℤ) + h) (hH : H.card < p ^ (L - 1)) :
-    ∃ ρ < p ^ L, (∀ h ∈ Hm, ¬ (p : ℤ) ∣ (ρ : ℤ) + h) ∧ ∀ h ∈ H, ¬ ((p ^ L : ℕ) : ℤ) ∣ (ρ : ℤ) + h
-        := by
+    ∃ ρ < p ^ L, (∀ h ∈ Hm, ¬ (p : ℤ) ∣ (ρ : ℤ) + h) ∧
+      ∀ h ∈ H, ¬ ((p ^ L : ℕ) : ℤ) ∣ (ρ : ℤ) + h := by
   classical
   set B := (range (p ^ (L - 1))).filter fun i => ∃ h ∈ H, ((p ^ L : ℕ) : ℤ) ∣
       ((ρ₀ + p * i : ℕ) : ℤ) + h
